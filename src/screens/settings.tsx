@@ -6,24 +6,15 @@ import {
   Switch,
   View,
 } from "react-native";
-import { useEffect, useState } from "react";
+import { ModelSettings } from "@/components/model-settings";
 import { router } from "expo-router";
 import { Row } from "@/components/fields";
 import { useApp } from "@/state/app-state";
-import { Label, shared, Action, IconButton, Sheet } from "@/components/ui";
+import { Label, shared, IconButton } from "@/components/ui";
 import { Icon } from "@/components/icon";
 import { fonts, palettes, sizes, space, ThemeName } from "@/theme";
 export default function Settings() {
   const { state, colors, update, storageError } = useApp();
-  const [bytes, setBytes] = useState(0),
-    [deleteOpen, setDelete] = useState(false),
-    [error, setError] = useState("");
-  useEffect(() => {
-    if (Platform.OS !== "web")
-      void import("@/services/model-storage")
-        .then((m) => setBytes(m.installedBytes()))
-        .catch((e) => setError(String(e)));
-  }, []);
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
@@ -180,21 +171,6 @@ export default function Settings() {
             onValueChange={(saveAudio) => update({ saveAudio })}
           />
         </View>
-        {Platform.OS !== "web" && (
-          <>
-            <Label>
-              Tilawa Lite ·{" "}
-              {bytes
-                ? (bytes / 1e6).toFixed(1) + " MB stored"
-                : "Download on first use"}
-            </Label>
-            {bytes > 0 && (
-              <Action secondary onPress={() => setDelete(true)}>
-                Remove downloaded model
-              </Action>
-            )}
-          </>
-        )}
         <Row
           title="Manage recordings"
           detail="Replay, rename or delete saved audio."
@@ -202,28 +178,7 @@ export default function Settings() {
           onPress={() => router.push("/activity")}
         />
       </View>
-      <Sheet
-        open={deleteOpen}
-        title="Remove downloaded model?"
-        close={() => setDelete(false)}
-      >
-        <Label>Listening will require another download.</Label>
-        <Action
-          onPress={async () => {
-            try {
-              const m = await import("@/services/model-storage");
-              m.removeModel();
-              setBytes(0);
-            } catch (e) {
-              setError(String(e));
-            }
-            setDelete(false);
-          }}
-        >
-          Remove model and reference
-        </Action>
-      </Sheet>
-      {!!error && <Label accessibilityRole="alert">{error}</Label>}
+      {Platform.OS !== "web" && <ModelSettings />}
       <View style={shared.section}>
         <Label style={[shared.kicker, { color: colors.muted }]}>SOURCES</Label>
         <Label style={{ fontFamily: fonts.display, fontSize: sizes.heading }}>
@@ -258,9 +213,9 @@ export default function Settings() {
           Recitation engine
         </Label>
         <Label muted>
-          Tilawa (tilawa.dev), SDK 2.0.2 under MIT. Tilawa v2 model weights
-          under CC BY 4.0. Hafs reference from Tanzil (tanzil.net), phonemised
-          by quran-transcript.
+          Tilawa (tilawa.dev), SDK 2.0.2 (Tilawah word-range build) under MIT.
+          Tilawa v2 model weights under CC BY 4.0. Hafs reference from Tanzil
+          (tanzil.net), phonemised by quran-transcript.
         </Label>
         <Row
           title="Model credits and training sources"

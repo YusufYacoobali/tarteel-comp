@@ -6,15 +6,18 @@ import { basmala, readPage, surahs } from "@/services/quran-repository";
 import { fitPageFont } from "@/services/reader-layout";
 import { palettes, fonts, type ThemeName } from "@/theme";
 
+import { emptyMemory, visible, type Memory } from "@/services/memorisation";
 export interface Highlights {
   passage?: Passage;
-  reveal: number;
+  memory: Memory;
+  warnings: boolean;
   peek: boolean;
   current: number[];
   issues: ReadonlyMap<number, Issue>;
 }
 export const noHighlights: Highlights = {
-  reveal: 0,
+  memory: emptyMemory(),
+  warnings: true,
   peek: false,
   current: [],
   issues: new Map(),
@@ -57,14 +60,19 @@ const AyahRow = memo(
             !paint.peek &&
             w.id >= paint.passage.first &&
             w.id <= paint.passage.last &&
-            w.id > paint.reveal;
-          const issue = paint.issues.get(w.id),
+            !visible(paint.memory, w.id, paint.issues.get(w.id));
+          const issue = paint.warnings ? paint.issues.get(w.id) : undefined,
             current = paint.current.includes(w.id);
           return (
             <View key={w.key} style={{ flexShrink: 0 }}>
               <Text
                 testID={"word-" + w.key}
                 accessible={!hidden}
+                importantForAccessibility={
+                  hidden ? "no-hide-descendants" : "auto"
+                }
+                accessibilityElementsHidden={!!hidden}
+                aria-hidden={!!hidden}
                 accessibilityLabel={hidden ? "Hidden word" : w.text}
                 allowFontScaling={false}
                 numberOfLines={1}
@@ -107,7 +115,14 @@ const AyahRow = memo(
                       : {
                           left: 2,
                           right: 2,
-                          height: issue.kind === "omitted_word" ? 2 : 1,
+                          height:
+                            issue.kind === "omitted_word"
+                              ? 2
+                              : issue.kind === "skipped_passage"
+                                ? 5
+                                : 1,
+                          width:
+                            issue.kind === "skipped_passage" ? 7 : undefined,
                         },
                   ]}
                 />
@@ -120,6 +135,7 @@ const AyahRow = memo(
   },
   (before, after) => {
     if (
+      before.paint.warnings !== after.paint.warnings ||
       before.line !== after.line ||
       before.theme !== after.theme ||
       before.size !== after.size ||
@@ -134,7 +150,7 @@ const AyahRow = memo(
       !p.peek &&
       id >= p.passage.first &&
       id <= p.passage.last &&
-      id > p.reveal;
+      !visible(p.memory, id, p.issues.get(id));
     return before.line.words.every(
       (w) =>
         hidden(before.paint, w.id) === hidden(after.paint, w.id) &&

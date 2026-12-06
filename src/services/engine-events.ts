@@ -9,26 +9,30 @@ const supported = new Set([
 ]);
 export function translate(
   event: EngineEvent,
-  declared: boolean,
+  _declared: boolean,
 ): RecitationEvent | null {
   if (event.type === "capabilities")
     return {
       type: "capabilities",
       model: event.modelVersion + "@" + (event.modelRelease ?? "1"),
       reference: event.referenceVersion,
+      sdk: event.sdkVersion,
+      backend: event.backend,
       supported: event.supported.filter((k) => supported.has(k)),
     };
   if (event.type === "position") {
-    if (event.state === "acquiring")
-      return { type: "position", status: "Finding your place", words: [] };
     const reliable = event.state === "locked" && !event.hold && !event.spanHold;
-    const words = reliable
-      ? mapReference(declared ? event.expected : event.observed[0]?.word)
-      : [];
+    const words = reliable ? mapReference(event.observed[0]?.word) : [];
     return {
       type: "position",
-      status: words.length ? "Following recitation" : "Tracking uncertain",
+      status:
+        event.state === "acquiring"
+          ? "Finding your place"
+          : words.length
+            ? "Following recitation"
+            : "Tracking uncertain",
       words,
+      evidence: event,
     };
   }
   if (!supported.has(event.errorClass)) return null;

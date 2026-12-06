@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from "react";
 import { Animated, PanResponder, View } from "react-native";
 import { pageCount } from "@/services/quran-repository";
-import { Page, noHighlights, type Highlights } from "./page";
+import { Page, type Highlights } from "./page";
 import { useReducedMotion } from "@/components/reduced-motion";
 import type { ThemeName } from "@/theme";
 interface Props {
@@ -110,7 +110,7 @@ export function Pager(props: Props) {
                   height={height}
                   theme={props.theme}
                   roomy={props.roomy}
-                  paint={n === center ? props.paint : noHighlights}
+                  paint={props.paint}
                   select={props.select}
                   toggle={props.toggle}
                 />

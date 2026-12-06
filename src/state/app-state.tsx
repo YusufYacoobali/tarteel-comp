@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createContext,
@@ -39,6 +40,18 @@ function useData() {
       } catch {
         if (live) setError("Reader preferences could not be loaded.");
       } finally {
+        if (Platform.OS !== "web") {
+          try {
+            await (
+              await import("@/services/session-journal")
+            ).recoverSessions();
+          } catch {
+            if (live)
+              setError(
+                "An interrupted session could not be recovered. Its recovery data has been kept.",
+              );
+          }
+        }
         if (live) setReady(true);
       }
       try {

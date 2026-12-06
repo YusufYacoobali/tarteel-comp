@@ -16,20 +16,72 @@ class QuranAudioStreamModule : Module() {
   private var worker: Thread? = null
   private var streamId = 0
   private var pending = 0
+  private var rateHz = 0
+  private var ring = ShortArray(0)
+  private var captured = 0L
+  private var queued = 0
+  private var sent = 0L
+  private var ended = false
+  private var firstMs = 0.0
 
+  // Keep the bridge window small. JS stalls accumulate in the native PCM ring.
+  private fun dispatch() {
+    while (queued > 0 && pending < 2) {
+      val count = minOf(queued, rateHz * 4 / 10)
+      val bytes = ByteArray(count * 2)
+      var cursor = (sent % ring.size).toInt()
+      for (i in 0 until count) {
+        val sample = ring[cursor].toInt()
+        bytes[2*i] = sample.toByte()
+        bytes[2*i+1] = (sample shr 8).toByte()
+        cursor = (cursor + 1) % ring.size
+      }
+      val offset = sent
+      sent += count
+      queued -= count
+      pending++
+      sendEvent("onPcm", mapOf("pcm16" to android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP),
+        "sampleRate" to rateHz, "channels" to 1, "frameOffset" to offset.toDouble(), "streamId" to streamId,
+        "capturedAt" to firstMs + offset * 1000.0 / rateHz))
+    }
+    if (ended && queued == 0 && pending == 0) {
+      ended = false
+      ring = ShortArray(0)
+      sendEvent("onStopped", mapOf("reason" to "capture-ended", "streamId" to streamId, "frames" to captured.toDouble()))
+    }
+  }
+
+  private val memoryCallbacks = object : android.content.ComponentCallbacks2 {
+    override fun onConfigurationChanged(config: android.content.res.Configuration) {}
+    override fun onLowMemory() { sendEvent("onMemoryPressure", emptyMap<String, Any>()) }
+    override fun onTrimMemory(level: Int) {
+      if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) onLowMemory()
+    }
+  }
   override fun definition() = ModuleDefinition {
     Name("QuranAudioStream")
-    Events("onPcm", "onError", "onStopped")
+    Events("onPcm", "onError", "onStopped","onMemoryPressure")
+    OnCreate { appContext.reactContext?.applicationContext?.registerComponentCallbacks(memoryCallbacks) }
     AsyncFunction("startAsync") { startCapture() }
     AsyncFunction("stopAsync") { stopCapture(true) }
-    AsyncFunction("ackAsync") { id: Int -> synchronized(lock) { if (id == streamId) pending = maxOf(0, pending - 1) } }
+    AsyncFunction("ackAsync") { id: Int -> synchronized(lock) { if (id == streamId) { pending = maxOf(0, pending - 1); dispatch() } } }
+    Function("resources") {
+      val context = appContext.reactContext ?: error("App is unavailable")
+      val battery = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+      val level = battery?.getIntExtra("level", -1) ?: -1
+      val scale = battery?.getIntExtra("scale", -1) ?: -1
+      val power = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+      mapOf("pssBytes" to android.os.Debug.getPss() * 1024.0, "processCpuMs" to android.os.Process.getElapsedCpuTime().toDouble(),
+        "batteryPercent" to if (level >= 0 && scale > 0) 100.0 * level / scale else null,
+        "thermalStatus" to if (android.os.Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else null)
+    }
     OnActivityEntersBackground { stopCapture(false) }
     OnActivityDestroys { stopCapture(false) }
-    OnDestroy { stopCapture(false) }
+    OnDestroy { appContext.reactContext?.applicationContext?.unregisterComponentCallbacks(memoryCallbacks); stopCapture(false) }
   }
 
   private fun startCapture(): Map<String, Int> = synchronized(lock) {
-    check(worker?.isAlive != true) { "The previous audio stream is still stopping." }
+    check(worker?.isAlive != true && !ended && pending == 0) { "The previous audio stream is still stopping." }
     val context = appContext.reactContext ?: error("The app is unavailable.")
     check(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
       "Microphone permission is required before starting a stream."
@@ -49,9 +101,16 @@ class QuranAudioStreamModule : Module() {
     recorder = audio
     val id = ++streamId
     pending = 0
+    queued = 0
+    sent = 0L
+    captured = 0L
+    rateHz = rate
+    ring = ShortArray(rate * 6)
+    ended = false
+    firstMs = System.currentTimeMillis().toDouble()
     running = true
     worker = Thread({
-      var offset = 0L
+
       var routeId: Int? = null
       val buffer = ShortArray(rate / 10)
       try {
@@ -67,12 +126,16 @@ class QuranAudioStreamModule : Module() {
           if (routeId != null && route != null && route != routeId) error("Microphone route changed. Restart listening to use the new input.")
           if (route != null) routeId = route
           synchronized(lock) {
-            check(pending < 8) { "Audio processing fell behind. Please restart listening." }
-            pending++
+            val start = captured
+            captured += count
+            check(queued + count <= ring.size) { "Microphone buffer filled during a scheduling delay. The session was interrupted." }
+            val cursor = (start % ring.size).toInt()
+            val first = minOf(count, ring.size - cursor)
+            buffer.copyInto(ring, cursor, 0, first)
+            if (first < count) buffer.copyInto(ring, 0, first, count)
+            queued += count
+            dispatch()
           }
-          sendEvent("onPcm", mapOf("samples" to buffer.take(count).map { it.toDouble() / 32768.0 },
-            "sampleRate" to rate, "channels" to 1, "frameOffset" to offset.toDouble(), "streamId" to id))
-          offset += count
         }
       } catch (error: Throwable) {
         if (running) sendEvent("onError", mapOf("streamId" to id, "message" to (error.message ?: "Microphone capture failed.")))
@@ -82,8 +145,10 @@ class QuranAudioStreamModule : Module() {
           if (recorder === audio) recorder = null
           audio.release()
           worker = null
+          ended = true
+          dispatch()
         }
-        sendEvent("onStopped", mapOf("reason" to "capture-ended", "streamId" to id, "frames" to offset.toDouble()))
+
       }
     }, "QuranPcmCapture").also { it.start() }
     mapOf("sampleRate" to rate, "channels" to 1, "streamId" to id)

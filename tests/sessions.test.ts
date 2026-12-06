@@ -20,11 +20,13 @@ test("Only reliable mapped positions advance a session", () => {
     type: "position",
     status: "Following recitation",
     words: [2],
+    evidence: pos,
   });
   assert.deepEqual(translate(pos, true), {
     type: "position",
     status: "Following recitation",
-    words: [1],
+    words: [2],
+    evidence: pos,
   });
   for (const patch of [
     { state: "lost" },

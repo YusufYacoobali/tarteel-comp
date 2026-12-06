@@ -6,8 +6,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { AppState, Platform, Pressable, Switch, View } from "react-native";
-import { useFocusEffect, router } from "expo-router";
+import {
+  Vibration,
+  AppState,
+  Platform,
+  Pressable,
+  Switch,
+  View,
+} from "react-native";
+import { useFocusEffect, useLocalSearchParams, router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApp } from "@/state/app-state";
 import { fonts } from "@/theme";
@@ -17,6 +24,8 @@ import { Field, Row } from "@/components/fields";
 import { Pager } from "@/components/mushaf/pager";
 import {
   adjoiningWord,
+  juz,
+  displayWord,
   juzAt,
   locate,
   pageCount,
@@ -31,6 +40,13 @@ import type {
   RecitationEvent,
 } from "@/services/recitation-engine";
 import { Practice, asDeclared } from "@/services/practice";
+import {
+  emptyMemory,
+  remember,
+  hintWords,
+  visible,
+} from "@/services/memorisation";
+import { downloadSize } from "@/services/model-registry";
 import type { Highlights } from "@/components/mushaf/page";
 type Panel = "practice" | "listen" | "location" | "model" | null;
 function Tool({
@@ -89,14 +105,24 @@ export default function Reader() {
   const [mode, setMode] = useState<Mode | null>(null),
     [ready, setReady] = useState(false),
     [range, setRange] = useState<Passage>(),
-    [reveal, setReveal] = useState(0),
+    [memory, setMemory] = useState(emptyMemory),
     [peek, setPeek] = useState(false),
     [current, setCurrent] = useState<number[]>([]),
-    [issues, setIssues] = useState<Map<string, Issue>>(new Map()),
     [follow, setFollow] = useState(true),
     [nextMode, setNextMode] = useState<Mode>("free"),
     [cached, setCached] = useState(false);
-  const lastReliable = useRef(0);
+  const review = Number(useLocalSearchParams<{ review?: string }>().review);
+  const lastReliable = useRef(0),
+    lastSave = useRef(0),
+    lastTurn = useRef(0),
+    warned = useRef(new Set<string>());
+  const [delay, setDelay] = useState(false),
+    [paused, setPaused] = useState(false),
+    [guidance, setGuidance] = useState(""),
+    [startWord, setStartWord] = useState("1:1:1"),
+    [endWord, setEndWord] = useState("1:1:4"),
+    [endPage, setEndPage] = useState("1"),
+    [juzInput, setJuzInput] = useState("1");
   const permissionRequest = useRef<AbortController | null>(null);
   const active = useRef<Practice | null>(null),
     live = useRef(true),
@@ -104,6 +130,14 @@ export default function Reader() {
     following = useRef(true),
     finishing = useRef(false),
     stateRef = useRef(state);
+  useEffect(() => {
+    if (!ready || mode === "manual") return;
+    const timer = setInterval(
+      () => setDelay((active.current?.metrics?.queueMs ?? 0) > 1000),
+      750,
+    );
+    return () => clearInterval(timer);
+  }, [ready, mode]);
   useLayoutEffect(() => {
     stateRef.current = state;
     following.current = follow;
@@ -117,15 +151,21 @@ export default function Reader() {
     locate(state.word)?.page === state.page
       ? state.word
       : pageRange(state.page).first;
-  const verse = locate(idOnPage)!.verse,
+  const headingWord =
+    follow && current.length && locate(current[0])?.page === state.page
+      ? current[0]
+      : idOnPage;
+  const verse = locate(headingWord)!.verse,
     [s, a] = verse.split(":").map(Number),
     surah = surahs[s - 1];
   const shown = controls || !!mode;
   const stop = useCallback(
-    async (summary: boolean) => {
+    async (summary: boolean, reason?: string) => {
       const p = active.current;
       if (!p || finishing.current) return;
       finishing.current = true;
+      if (reason) p.markInterrupted(reason);
+      if (live.current) setStatus("Finishing recitation…");
       let saved = p.active;
       try {
         await p.finish();
@@ -141,7 +181,10 @@ export default function Reader() {
           setMode(null);
           setRange(undefined);
           setCurrent([]);
-          setIssues(new Map());
+          setMemory(emptyMemory());
+          setDelay(false);
+          setPaused(false);
+          setGuidance("");
           setPeek(false);
           setStatus("Recitation stopped");
         }
@@ -159,13 +202,13 @@ export default function Reader() {
   useEffect(() => {
     live.current = true;
     const sub = AppState.addEventListener("change", (v) => {
-      if (v === "background") void stop(false);
+      if (v === "background") void stop(false, "App entered background");
     });
     return () => {
       live.current = false;
       permissionRequest.current?.abort();
       sub.remove();
-      void stop(false);
+      void stop(false, "Reader closed");
     };
   }, [stop]);
   useFocusEffect(
@@ -174,7 +217,7 @@ export default function Reader() {
       return () => {
         focused.current = false;
         permissionRequest.current?.abort();
-        void stop(false);
+        void stop(false, "Left the reader");
       };
     }, [stop]),
   );
@@ -206,12 +249,23 @@ export default function Reader() {
   }
   function turn(page: number) {
     if (page < 1 || page > pageCount) return;
-    if (active.current) setFollow(false);
+    if (active.current) {
+      following.current = false;
+      setFollow(false);
+    }
     update({ page, word: pageRange(page).first });
   }
   function openPractice() {
     setError("");
     setScope("Page");
+    setStartWord(
+      locate(idOnPage)!.marker
+        ? locate(adjoiningWord(idOnPage, -1)!.id)!.key
+        : locate(idOnPage)!.key,
+    );
+    setEndWord(locate(pageRange(state.page).last)!.key);
+    setEndPage(String(state.page));
+    setJuzInput(String(juzAt(idOnPage).id));
     setSurah(String(s));
     setFrom(String(a));
     setTo(String(a));
@@ -219,6 +273,29 @@ export default function Reader() {
   }
   function selection(): Passage {
     if (scope === "Page") return pageRange(state.page);
+    if (scope === "Pages") {
+      const end = Number(endPage);
+      if (!Number.isInteger(end) || end < state.page || end > pageCount)
+        throw Error("Choose a last page from the current page through 847.");
+      return { first: pageRange(state.page).first, last: pageRange(end).last };
+    }
+    if (scope === "Words") {
+      const first = displayWord(startWord),
+        last = displayWord(endWord);
+      if (first > last) throw Error("The ending word precedes the start.");
+      return { first, last };
+    }
+    if (scope === "Juz") {
+      const j = Number(juzInput);
+      if (!Number.isInteger(j) || !juz[j - 1])
+        throw Error("Choose a Juz from 1 to 30.");
+      return {
+        first: verses[juz[j - 1].verse][0],
+        last: juz[j]
+          ? adjoiningWord(verses[juz[j].verse][0], -1)!.id
+          : pageRange(847).last,
+      };
+    }
     const n = Number(surahInput);
     if (!Number.isInteger(n) || !surahs[n - 1])
       throw Error("Choose a Surah from 1 to 114.");
@@ -231,26 +308,41 @@ export default function Reader() {
     return { first: x[0], last: y[0] + y[1] - 1 };
   }
   const receive = useCallback(
-    (ev: RecitationEvent) => {
+    (ev: RecitationEvent, chosen: Mode) => {
       if (!live.current) return;
+      if (ev.type === "capabilities") return;
+      if (chosen === "memorization") setMemory((old) => remember(old, ev));
       if (ev.type === "checker") {
-        setIssues((old) => {
-          const next = new Map(old);
-          if (ev.issue.state === "confirmed") next.set(ev.issue.id, ev.issue);
-          else next.delete(ev.issue.id);
-          return next;
-        });
+        if (
+          ev.issue.state === "confirmed" &&
+          !warned.current.has(ev.issue.id)
+        ) {
+          warned.current.add(ev.issue.id);
+          if (stateRef.current.vibrate) Vibration.vibrate(45);
+        }
+        return;
       }
-      if (ev.type === "position") {
-        setStatus(ev.status);
-        if (!ev.words.length) return;
-        setCurrent(ev.words);
-        const id = ev.words[ev.words.length - 1];
-        setReveal((prev) => Math.max(prev, id));
-        lastReliable.current = id;
-        const page = locate(id)!.page;
-        if (following.current && page !== stateRef.current.page)
-          update({ page, word: id });
+      if (!finishing.current) setStatus(ev.status);
+      setCurrent((old) =>
+        ev.words.toString() === old.toString() ? old : ev.words,
+      );
+      if (chosen === "memorization" && ev.evidence.expected) {
+        const w = ev.evidence.expected;
+        setGuidance(w.surah + ":" + w.ayah + ":" + w.word);
+      }
+      if (!ev.words.length) return;
+      const id = ev.words[ev.words.length - 1],
+        page = locate(id)!.page,
+        now = Date.now();
+      lastReliable.current = id;
+      if (
+        following.current &&
+        ((page !== stateRef.current.page && now - lastTurn.current >= 350) ||
+          now - lastSave.current > 5000)
+      ) {
+        if (page !== stateRef.current.page) lastTurn.current = now;
+        lastSave.current = now;
+        update({ page, word: id });
       }
     },
     [update],
@@ -279,9 +371,12 @@ export default function Reader() {
     setMode(chosen);
     setReady(false);
     setPeek(false);
-    setReveal(p.first - 1);
+    setMemory(emptyMemory());
+    warned.current.clear();
+    lastTurn.current = 0;
+    lastSave.current = 0;
     setCurrent([]);
-    setIssues(new Map());
+
     following.current = state.autoFollow;
     setFollow(state.autoFollow);
     if (chosen === "manual" || chosen === "memorization") {
@@ -292,18 +387,27 @@ export default function Reader() {
     const session = new Practice(
       chosen,
       p,
-      receive,
+      (ev) => receive(ev, chosen),
       (reason) => {
         setError(reason);
         void stop(false);
       },
       saveSession,
+      state.tier,
+      state.diagnostics,
     );
     active.current = session;
     try {
       await session.start(state.saveAudio, (n, label) => {
         if (live.current)
-          setStatus(label + " · " + (n / 1e6).toFixed(1) + " / 33.2 MB");
+          setStatus(
+            label +
+              " · " +
+              (n / 1e6).toFixed(1) +
+              " / " +
+              (downloadSize(state.tier) / 1e6).toFixed(1) +
+              " MB",
+          );
       });
       if (
         live.current &&
@@ -341,12 +445,11 @@ export default function Reader() {
           ? selection()
           : pageRange(state.page);
       if (chosen === "memorization" && !asDeclared(p))
-        throw Error(
-          "For AI practice, choose a Surah or whole ayahs within one Surah. Manual practice supports the exact printed page.",
-        );
+        throw Error("Choose an ordered range of spoken Quran words.");
       if (chosen === "free" || chosen === "memorization") {
         const store = await import("@/services/model-storage");
-        const installed = store.installedBytes() === store.totalBytes;
+        const installed =
+          store.installedBytes(state.tier) === downloadSize(state.tier);
         setCached(installed);
         setNextMode(chosen);
         setRange(p);
@@ -356,30 +459,53 @@ export default function Reader() {
       setError(e instanceof Error ? e.message : String(e));
     }
   }
+  const wordIssues = useMemo(() => {
+    const result = new Map<number, Issue>();
+    for (const issue of memory.issues.values())
+      if (issue.state === "confirmed")
+        for (const w of issue.words) result.set(w, issue);
+    return result;
+  }, [memory.issues]);
   function hint(whole: boolean) {
     if (!range) return;
-    const next =
-      reveal < range.first ? locate(range.first) : adjoiningWord(reveal, 1);
+    let next = locate(range.first);
+    while (
+      next &&
+      next.id <= range.last &&
+      visible(memory, next.id, wordIssues.get(next.id))
+    )
+      next = adjoiningWord(next.id, 1);
     if (!next || next.id > range.last) return;
-    const entry = verses[next.verse];
-    const end = whole ? Math.min(range.last, entry[0] + entry[1] - 1) : next.id;
+    const [first, count] = verses[next.verse],
+      end = whole ? Math.min(range.last, first + count - 1) : next.id;
+    const ids = Array.from(
+      { length: end - next.id + 1 },
+      (_, i) => next!.id + i,
+    );
     active.current?.hint(next.id);
-    setReveal(end);
+    setMemory((old) => hintWords(old, ids));
     update({ page: locate(end)!.page, word: end });
   }
   const paint = useMemo<Highlights>(
     () => ({
       passage: mode === "manual" || mode === "memorization" ? range : undefined,
-      reveal,
+      memory,
+      peek,
+      current: !mode && review === state.word ? [review] : current,
+      issues: wordIssues,
+      warnings: state.visualWarnings,
+    }),
+    [
+      mode,
+      range,
+      memory,
       peek,
       current,
-      issues: new Map(
-        [...issues.values()].flatMap((i) =>
-          i.words.map((w) => [w, i] as const),
-        ),
-      ),
-    }),
-    [mode, range, reveal, peek, current, issues],
+      wordIssues,
+      state.visualWarnings,
+      review,
+      state.word,
+    ],
   );
   function setPracticeForm() {
     setError("");
@@ -423,7 +549,7 @@ export default function Reader() {
               <Icon name="down" size={16} color={colors.accent} />
             </View>
             <Label muted style={{ fontSize: 12 }}>
-              Juz {juzAt(idOnPage).id} · Surah {s}
+              Juz {juzAt(headingWord).id} · Surah {s}
             </Label>
           </Pressable>
           <IconButton
@@ -479,17 +605,43 @@ export default function Reader() {
                   fontFamily: fonts.medium,
                 }}
               >
-                {status}
+                {delay && status !== "Finishing recitation…"
+                  ? "Processing queued audio…"
+                  : status}
+                {guidance && !delay && status !== "Finishing recitation…"
+                  ? " · Expected " + guidance
+                  : ""}
               </Label>
               {(mode === "free" || mode === "memorization") && (
-                <IconButton
-                  name="eye"
-                  label={
-                    follow ? "Pause automatic following" : "Resume following"
-                  }
-                  active={follow}
-                  onPress={() => setFollow(!follow)}
-                />
+                <Pressable
+                  accessibilityRole="button"
+                  style={{ padding: 8 }}
+                  onPress={() => {
+                    following.current = !follow;
+                    setFollow(!follow);
+                    if (!follow && lastReliable.current) {
+                      const w = locate(lastReliable.current)!;
+                      update({ page: w.page, word: w.id });
+                    }
+                  }}
+                >
+                  <Label>{follow ? "Following" : "Resume following"}</Label>
+                </Pressable>
+              )}
+              {ready && mode !== "manual" && (
+                <Pressable
+                  style={{ padding: 6 }}
+                  onPress={async () => {
+                    try {
+                      await active.current?.pauseOrResume();
+                      setPaused(active.current?.paused ?? false);
+                    } catch (e) {
+                      setError(String(e));
+                    }
+                  }}
+                >
+                  <Label>{paused ? "Resume" : "Pause"}</Label>
+                </Pressable>
               )}
               <Pressable
                 style={{ padding: 12 }}
@@ -626,8 +778,8 @@ export default function Reader() {
         )}
         {panel === "practice" && (
           <>
-            <View style={shared.row}>
-              {["Page", "Surah", "Range"].map((v) => (
+            <View style={[shared.row, { flexWrap: "wrap" }]}>
+              {["Page", "Pages", "Surah", "Range", "Juz", "Words"].map((v) => (
                 <Pressable
                   key={v}
                   onPress={() => setScope(v)}
@@ -643,6 +795,31 @@ export default function Reader() {
             </View>
             {scope === "Page" ? (
               <Label muted>Page {state.page}</Label>
+            ) : scope === "Pages" ? (
+              <>
+                <Label>From page {state.page} to page</Label>
+                <Field
+                  value={endPage}
+                  onChangeText={setEndPage}
+                  keyboardType="number-pad"
+                />
+              </>
+            ) : scope === "Juz" ? (
+              <>
+                <Label>Juz number</Label>
+                <Field
+                  value={juzInput}
+                  onChangeText={setJuzInput}
+                  keyboardType="number-pad"
+                />
+              </>
+            ) : scope === "Words" ? (
+              <>
+                <Label>First word · Surah:ayah:word</Label>
+                <Field value={startWord} onChangeText={setStartWord} />
+                <Label>Last word</Label>
+                <Field value={endWord} onChangeText={setEndWord} />
+              </>
             ) : (
               <>
                 <Label>Surah number</Label>
@@ -709,8 +886,14 @@ export default function Reader() {
           <>
             <Label>
               {cached
-                ? "Your downloaded Lite model will listen on this device."
-                : "Download Tilawa Lite (24.7 MB) and its Quran reference (8.5 MB) once. After setup, you can listen offline."}
+                ? "Your downloaded " +
+                  state.tier +
+                  " model will listen on this device."
+                : "Set up Tilawa " +
+                  state.tier +
+                  " and its shared reference (" +
+                  (downloadSize(state.tier) / 1e6).toFixed(1) +
+                  " MB total). After setup, you can listen offline."}
             </Label>
             <View style={shared.row}>
               <Label style={{ flex: 1 }}>Save a local recording</Label>
@@ -752,6 +935,21 @@ export default function Reader() {
                 setPanel(null);
               }}
             />
+            {practice &&
+              range &&
+              selected >= range.first &&
+              selected <= range.last && (
+                <Action
+                  secondary
+                  onPress={() => {
+                    active.current?.hint(selected);
+                    setMemory((old) => hintWords(old, [selected]));
+                    setPanel(null);
+                  }}
+                >
+                  Reveal this word
+                </Action>
+              )}
             <Row
               title="Practise this ayah"
               icon="practice"

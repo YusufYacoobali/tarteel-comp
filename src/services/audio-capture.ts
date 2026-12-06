@@ -1,6 +1,9 @@
 import { requireNativeModule } from "expo-modules-core";
 import { AppState } from "react-native";
-import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
+import {
+  getRecordingPermissionsAsync,
+  requestRecordingPermissionsAsync,
+} from "expo-audio";
 import { connectCapture, type Stream } from "./pcm-stream";
 export async function checkMicrophone(signal: AbortSignal) {
   let permission = await getRecordingPermissionsAsync();
@@ -35,10 +38,16 @@ export async function checkMicrophone(signal: AbortSignal) {
 export async function startCapture(
   consume: (pcm: Float32Array, rate: number) => Promise<void>,
   interrupted: (message: string) => void,
+  record?: (pcm: Float32Array, rate: number) => Promise<void>,
+  shared?: import("./audio-pipeline").AudioPipeline,
+  clock?: (offsetMs: number, wall: number) => void,
 ) {
   return connectCapture(
     requireNativeModule<Stream>("QuranAudioStream"),
     consume,
     interrupted,
+    record,
+    shared,
+    clock,
   );
 }

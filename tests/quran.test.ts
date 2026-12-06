@@ -106,12 +106,11 @@ test("Surah and Juz jumps, special openings and declared passage boundaries", ()
     assert.equal(page.lines[heading + 1]?.type, "ayah");
   }
   assert.deepEqual(asDeclared({ first: 1, last: 4 }), {
-    surah: 1,
-    fromAyah: 1,
-    toAyah: 1,
+    from: { surah: 1, ayah: 1, word: 1 },
+    to: { surah: 1, ayah: 1, word: 4 },
   });
-  assert.equal(asDeclared({ first: 2, last: 4 }), undefined);
-  assert.equal(asDeclared({ first: 1, last: verses["2:1"][0] }), undefined);
+  assert.equal(asDeclared({ first: 2, last: 4 })?.from.word, 2);
+  assert.equal(asDeclared({ first: 1, last: verses["2:1"][0] })?.to.surah, 2);
   assert.equal(asDeclared({ first: 0, last: 4 }), undefined);
   assert.equal(
     fitPageFont(300, 40, [

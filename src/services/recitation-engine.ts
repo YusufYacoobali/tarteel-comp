@@ -1,10 +1,6 @@
 export type Mode = "free" | "memorization" | "manual" | "recording";
 export type Passage = { first: number; last: number };
-export type DeclaredPassage = {
-  surah: number;
-  fromAyah: number;
-  toAyah: number;
-};
+export type DeclaredPassage = import("@tilawa/core").MemorizationPassage;
 export type MistakeClass =
   | "wrong_word"
   | "omitted_word"
@@ -26,13 +22,20 @@ export type Tracking =
   | "Tracking uncertain"
   | "Recitation stopped";
 export type RecitationEvent =
-  | { type: "position"; status: Tracking; words: number[] }
+  | {
+      type: "position";
+      status: Tracking;
+      words: number[];
+      evidence: import("@tilawa/core").PositionEvent;
+    }
   | { type: "checker"; issue: Issue }
   | {
       type: "capabilities";
       model: string;
       reference: string;
       supported: string[];
+      sdk?: string;
+      backend?: string;
     };
 export interface RecitationEngine {
   start(
@@ -58,4 +61,7 @@ export type PracticeSession = {
   reference?: string;
   recording?: string;
   wasRecorded?: boolean;
+  interrupted?: string;
+  evaluatedMs?: number;
+  diagnostics?: import("./diagnostics").DiagnosticsReport;
 };

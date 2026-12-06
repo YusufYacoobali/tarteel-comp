@@ -41,7 +41,7 @@ function stream() {
     listeners,
   };
 }
-test("PCM consumption is ordered and acknowledged after each completed packet; stop drains once", async () => {
+test("PCM consumption is ordered and acknowledged before inference completes; stop drains once", async () => {
   const s = stream(),
     frames: number[] = [];
   let release!: () => void;
@@ -61,7 +61,7 @@ test("PCM consumption is ordered and acknowledged after each completed packet; s
   s.packet(2);
   const stop = capture.stop();
   assert.equal(stop, capture.stop());
-  assert.equal(s.acks.length, 0);
+  assert.equal(s.acks.length, 2);
   release();
   await stop;
   assert.deepEqual(frames, [-0.5, 0.25, -0.5, 0.25]);

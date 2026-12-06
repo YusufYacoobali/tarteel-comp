@@ -1,4 +1,5 @@
 import type { RecitationEngine } from "./recitation-engine";
+export const modelManager = { info: undefined, async releaseIdle() {} };
 export class TilawaEngine {
   static async prepare(
     _signal: AbortSignal,

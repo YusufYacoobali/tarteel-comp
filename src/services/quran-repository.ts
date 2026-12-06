@@ -147,3 +147,26 @@ export const basmala = readPage(1)
   .filter((w) => w.verse === "1:1" && !w.marker)
   .map((w) => w.text)
   .join(" ");
+
+export function sdkBoundary(id: number, end = false) {
+  const w = locate(id);
+  if (!w || w.marker) return undefined;
+  const [surah, ayah] = w.verse.split(":").map(Number);
+  const mapping = verses[w.verse][3];
+  const refs = mapping
+    ? mapping.flatMap((positions, i) =>
+        positions.includes(w.position) ? [i + 1] : [],
+      )
+    : [w.position];
+  const word = end ? refs.at(-1) : refs[0];
+  return word ? { surah, ayah, word } : undefined;
+}
+export function displayWord(key: string) {
+  const match = /^(\d+):(\d+):(\d+)$/.exec(key.trim());
+  if (!match) throw Error("Enter Surah:ayah:word, for example 2:255:1.");
+  const entry = verses[Number(match[1]) + ":" + Number(match[2])],
+    n = Number(match[3]);
+  if (!entry || n < 1 || n > entry[1])
+    throw Error("That Quran word does not exist.");
+  return entry[0] + n - 1;
+}

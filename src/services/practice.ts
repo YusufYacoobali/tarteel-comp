@@ -1,5 +1,7 @@
+import { AudioPipeline } from "./audio-pipeline";
+import { Diagnostics } from "./diagnostics";
 import { updateIssue } from "./engine-events";
-import { locate, verses } from "./quran-repository";
+import { locate, sdkBoundary } from "./quran-repository";
 import type {
   RecitationEngine,
   Issue,
@@ -11,18 +13,10 @@ import type {
 import type { RecordingWriter } from "./recordings";
 import type { startCapture } from "./audio-capture";
 export function asDeclared(p: Passage) {
-  const a = locate(p.first),
-    b = locate(p.last);
-  if (!a || !b || p.first > p.last) return undefined;
-  const [surah, fromAyah] = a.verse.split(":").map(Number),
-    [endSurah, toAyah] = b.verse.split(":").map(Number);
-  if (
-    surah !== endSurah ||
-    a.position !== 1 ||
-    b.position !== verses[b.verse][1]
-  )
-    return undefined;
-  return { surah, fromAyah, toAyah };
+  const from = sdkBoundary(p.first),
+    to = sdkBoundary(p.last, true);
+  if (!from || !to || p.first > p.last) return undefined;
+  return { from, to };
 }
 export class Practice {
   readonly id =
@@ -31,7 +25,16 @@ export class Practice {
     "-" +
     Math.random().toString(36).slice(2, 10);
   private since = Date.now();
-  private framesMs = 0;
+  private pipeline?: AudioPipeline;
+  readonly diagnostics: Diagnostics;
+  private nativeResources?: typeof import("./android-resources").androidResources;
+  private resourceTimer?: ReturnType<typeof setInterval>;
+  private transition?: Promise<void>;
+  private segments: { offset: number; wall: number }[] = [];
+  get paused() {
+    return this.began && !this.capture;
+  }
+
   private engine?: RecitationEngine;
   private writer?: RecordingWriter;
   private capture?: Awaited<ReturnType<typeof startCapture>>;
@@ -44,25 +47,45 @@ export class Practice {
   private model?: string;
   private reference?: string;
   private began = false;
+  private reason?: string;
+  private journal?: import("./session-journal").SessionJournal;
+  private checkpoint?: ReturnType<typeof setInterval>;
+  private checkpointBusy = false;
+
+  get metrics() {
+    return this.pipeline?.stats();
+  }
+  markInterrupted(reason: string) {
+    this.reason ??= reason;
+  }
+
   constructor(
     readonly mode: Mode,
     readonly passage: Passage,
     private events: (e: RecitationEvent) => void,
     private interrupt: (reason: string) => void,
     private save: (session: PracticeSession) => Promise<void>,
-  ) {}
+    private tier: import("./model-registry").Tier = "lite",
+    private measure = false,
+  ) {
+    this.diagnostics = new Diagnostics(tier);
+  }
   get active() {
     return this.began;
   }
   hint(word: number) {
     this.hints.push({
       word,
-      timeMs: this.capture
-        ? Math.round(this.framesMs)
+      timeMs: this.pipeline
+        ? Math.round(this.pipeline.stats().capturedMs)
         : Date.now() - this.since,
     });
   }
   private receive = (e: RecitationEvent) => {
+    this.diagnostics.event(e, (time) => {
+      const anchor = this.segments.findLast((x) => x.offset <= time);
+      return anchor ? anchor.wall + time - anchor.offset : undefined;
+    });
     if (e.type === "capabilities") {
       this.model = e.model;
       this.reference = e.reference;
@@ -70,12 +93,18 @@ export class Practice {
     if (e.type === "checker") {
       const issue = updateIssue(this.issues.get(e.issue.id), e.issue);
       this.issues.set(issue.id, issue);
+      this.diagnostics.confirmed(issue);
     }
     if (e.type === "position" && e.words.length) {
       const first = e.words[0],
         last = e.words[e.words.length - 1],
         prev = this.ranges[this.ranges.length - 1];
-      if (!prev || first < prev.first || first > prev.last + 2)
+      if (
+        !prev ||
+        first < prev.first ||
+        (first > prev.last + 1 &&
+          !(first === prev.last + 2 && locate(first - 1)?.marker))
+      )
         this.ranges.push({ first, last });
       else prev.last = Math.max(last, prev.last);
     }
@@ -94,7 +123,7 @@ export class Practice {
       this.began = true;
       return;
     }
-    const { startCapture } = await import("./audio-capture");
+
     const signal = this.controller.signal;
     const check = () => {
       if (signal.aborted) throw Error("Session cancelled.");
@@ -104,12 +133,23 @@ export class Practice {
       const passage =
         this.mode === "memorization" ? asDeclared(this.passage) : undefined;
       if (this.mode === "memorization" && !passage)
-        throw Error("AI practice requires whole ayahs within one Surah.");
-      const { TilawaEngine } = await import("./tilawa-engine");
-      this.engine = await TilawaEngine.prepare(signal, progress);
+        throw Error("Choose an ordered range of spoken Quran words.");
+      const { TilawaEngine, modelManager } = await import("./tilawa-engine");
+      this.engine = await TilawaEngine.prepare(signal, progress, this.tier);
+      Object.assign(this.diagnostics.report, {
+        loadedTier: modelManager.info?.tier,
+        initMs: modelManager.info?.initMs,
+        warmMs: modelManager.info?.warmMs,
+      });
       check();
       this.engine.start(passage, this.receive);
     }
+    const { SessionJournal } = await import("./session-journal");
+    this.journal = new SessionJournal(this.id);
+    this.since = Date.now();
+    await this.journal.write(
+      this.summary(undefined, "App closed before the session finished"),
+    );
     if (saveAudio || this.mode === "recording") {
       const { RecordingWriter } = await import("./recordings");
       check();
@@ -117,21 +157,121 @@ export class Practice {
     }
     this.since = Date.now();
     check();
-    this.capture = await startCapture(async (pcm, rate) => {
-      if (this.writer) await this.writer.append(pcm, rate);
-      this.framesMs += (pcm.length / rate) * 1000;
+    if (this.measure) {
+      this.nativeResources = (
+        await import("./android-resources")
+      ).androidResources;
+      this.diagnostics.resources(this.nativeResources());
+      this.resourceTimer = setInterval(
+        () => this.diagnostics.resources(this.nativeResources!()),
+        10000,
+      );
+    }
+    const consume = async (pcm: Float32Array, rate: number) => {
       await this.engine?.pushAudio(pcm, rate);
-    }, this.interrupt);
+    };
+    this.pipeline = new AudioPipeline(
+      consume,
+      this.interrupted,
+      this.writer ? (pcm, rate) => this.writer!.append(pcm, rate) : undefined,
+    );
+    this.diagnostics.startClock();
+    await this.openMic();
     this.began = true;
+    if (!this.closing)
+      this.checkpoint = setInterval(() => {
+        if (this.checkpointBusy || this.closing) return;
+        this.checkpointBusy = true;
+        void this.journal!.write(
+          this.summary(undefined, "App closed before the session finished"),
+        )
+          .catch((e) =>
+            this.interrupted(
+              "Session recovery checkpoint failed: " + String(e),
+            ),
+          )
+          .finally(() => {
+            this.checkpointBusy = false;
+          });
+      }, 15000);
+  }
+  private interrupted = (reason: string) => {
+    this.markInterrupted(reason);
+    this.interrupt(reason);
+  };
+  private async openMic() {
+    const { startCapture } = await import("./audio-capture");
+    if (this.controller.signal.aborted) throw Error("Session cancelled.");
+    this.capture = await startCapture(
+      async () => {},
+      this.interrupted,
+      undefined,
+      this.pipeline,
+      (offset, wall) => this.segments.push({ offset, wall }),
+    );
+  }
+  async pauseOrResume() {
+    if (!this.began || this.closing) return;
+    if (this.transition) return this.transition;
+    this.transition = (async () => {
+      if (this.capture) {
+        await this.capture.stop();
+        this.capture = undefined;
+      } else await this.openMic();
+    })();
+    try {
+      await this.transition;
+    } catch (e) {
+      this.interrupted(String(e));
+      throw e;
+    } finally {
+      this.transition = undefined;
+    }
+  }
+  private summary(recording?: string, reason?: string): PracticeSession {
+    const first = this.ranges[0]?.first ?? this.passage.first;
+    const passage =
+      this.mode === "free" && this.ranges.length
+        ? { first, last: this.ranges[0].last }
+        : this.passage;
+    return {
+      id: this.id,
+      date: this.since,
+      duration: Math.round(this.metrics?.capturedMs ?? Date.now() - this.since),
+      audioMs: this.writer
+        ? Math.round(this.writer.durationMs)
+        : Math.round(this.metrics?.capturedMs ?? 0),
+      evaluatedMs: this.engine
+        ? Math.round(this.metrics?.processedMs ?? 0)
+        : undefined,
+      diagnostics: this.engine
+        ? this.diagnostics.snapshot(this.metrics)
+        : undefined,
+      interrupted: reason,
+      mode: this.mode,
+      name: "Recitation · " + locate(first)!.verse,
+      recording,
+      wasRecorded: !!recording,
+      passage,
+      ranges: this.ranges,
+      issues: [...this.issues.values()].filter(
+        (i) => i.state === "confirmed" || i.state === "resolved",
+      ),
+      hints: this.hints,
+      model: this.model,
+      reference: this.reference,
+    };
   }
   finish() {
     if (this.closing) return this.closing;
     this.controller.abort();
+    clearInterval(this.checkpoint);
     this.closing = this.drain();
     return this.closing;
   }
   private async drain() {
     await this.starting?.catch(() => {});
+    await this.transition?.catch(() => {});
     let failure: unknown;
     try {
       try {
@@ -139,43 +279,34 @@ export class Practice {
       } catch (e) {
         failure = e;
       }
-      try {
-        await this.engine?.end();
-      } catch (e) {
-        failure ??= e;
-      }
       let recording: string | undefined;
       try {
         recording = await this.writer?.finish();
       } catch (error) {
         failure ??= error;
+        const { restoreRecording } = await import("./recordings");
+        recording = (await restoreRecording(this.id).catch(() => undefined))
+          ?.name;
       }
+      try {
+        await this.engine?.end();
+      } catch (e) {
+        failure ??= e;
+      }
+      if (this.nativeResources)
+        this.diagnostics.resources(this.nativeResources());
       if (this.began) {
-        const first = this.ranges[0]?.first ?? this.passage.first;
-        const passage =
-          this.mode === "free" && this.ranges.length
-            ? { first, last: this.ranges[0].last }
-            : this.passage;
-        await this.save({
-          id: this.id,
-          date: this.since,
-          duration: Date.now() - this.since,
-          audioMs: Math.round(this.framesMs),
-          mode: this.mode,
-          name: "Recitation · " + locate(first)!.verse,
+        const result = this.summary(
           recording,
-          wasRecorded: !!recording,
-          passage,
-          ranges: this.ranges,
-          issues: [...this.issues.values()].filter(
-            (i) => i.state === "confirmed" || i.state === "resolved",
-          ),
-          hints: this.hints,
-          model: this.model,
-          reference: this.reference,
-        });
-      }
+          this.reason ?? (failure ? String(failure) : undefined),
+        );
+        // Keep a complete durable fallback until the Activity record has been committed.
+        await this.journal?.write(result).catch(() => {});
+        await this.save(result);
+        await this.journal?.clear();
+      } else await this.journal?.clear();
     } finally {
+      clearInterval(this.resourceTimer);
       await this.engine?.dispose();
     }
     if (failure) throw failure;

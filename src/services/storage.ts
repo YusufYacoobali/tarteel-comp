@@ -10,6 +10,10 @@ export const initial = {
   largeText: false,
   autoFollow: true,
   saveAudio: false,
+  tier: "lite" as import("./model-registry").Tier,
+  visualWarnings: true,
+  vibrate: false,
+  diagnostics: false,
   bookmarks: [] as number[],
   revised: {} as Record<string, number>,
 };
@@ -33,10 +37,18 @@ export function preferences(raw: unknown): Preferences {
     raw.page <= pageCount
   )
     p.page = raw.page;
+  if (raw.tier === "full") p.tier = "full";
   if (validWord(raw.word)) p.word = raw.word;
   if (numeric(raw.goal))
     p.goal = Math.max(5, Math.min(60, Math.round(raw.goal / 5) * 5));
-  for (const key of ["largeText", "autoFollow", "saveAudio"] as const)
+  for (const key of [
+    "largeText",
+    "autoFollow",
+    "saveAudio",
+    "visualWarnings",
+    "vibrate",
+    "diagnostics",
+  ] as const)
     if (typeof raw[key] === "boolean") p[key] = raw[key];
   if (Array.isArray(raw.bookmarks))
     p.bookmarks = [...new Set(raw.bookmarks.filter(validWord))];

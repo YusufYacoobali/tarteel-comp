@@ -1,30 +1,19 @@
 import { Directory, File, Paths } from "expo-file-system";
 import { excludeFromBackup } from "./private-storage";
-const id = "tilawa-v2-lite-c16-l128-int8";
-export const files = [
-  {
-    key: id + "@1/model.onnx",
-    name: "lite-1.onnx",
-    bytes: 24684101,
-    sha: "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
-    url:
-      "https://github.com/yazinsai/tilawa/releases/download/models-v2/" +
-      id +
-      "-1.onnx",
-  },
-  {
-    key: "reference/ref-v3.json",
-    name: "ref-v3.json",
-    bytes: 8517218,
-    sha: "e99a307aec4fd5d5d5bf8f3ad0d9dcb7f6f92c92f3e98c56a0ece874482d1c37",
-    url: "https://raw.githubusercontent.com/YusufYacoobali/tilawa-ai/9ac9e4a01c4424718578d11804b57647273afbb3/packages/tilawa-core/assets/ref-v3.json",
-  },
-] as const;
-export const totalBytes = files.reduce((sum, f) => sum + f.bytes, 0);
+import {
+  models,
+  reference,
+  modelFiles,
+  downloadSize,
+  type Tier,
+} from "./model-registry";
+export const files = modelFiles("lite");
+const allFiles = [...files, models.full];
+export const totalBytes = downloadSize("lite");
 const directory = () => new Directory(Paths.document, "tilawa-v2");
 const file = (name: string) => new File(directory(), name);
 function sdkFile(key: string) {
-  const spec = files.find((f) => f.key === key);
+  const spec = allFiles.find((f) => f.key === key);
   if (!spec) throw Error("Unknown SDK file");
   return file(spec.name);
 }
@@ -41,18 +30,32 @@ export const storage = {
     const f = sdkFile(key);
     if (f.exists) f.delete();
   },
-  keys: async () => files.filter((s) => file(s.name).exists).map((s) => s.key),
+  keys: async () =>
+    allFiles.filter((s) => file(s.name).exists).map((s) => s.key),
 };
-export function installedBytes() {
-  return files.reduce(
+export function installedBytes(tier: Tier = "lite") {
+  return modelFiles(tier).reduce(
     (total, s) => total + (file(s.name).exists ? file(s.name).size : 0),
     0,
   );
 }
 let inUse = false;
-export function removeModel() {
-  if (inUse) throw Error("Finish model preparation first.");
-  if (directory().exists) directory().delete();
+let leased: Tier | undefined;
+export function leaseModel(tier: Tier) {
+  if (leased) throw Error("Another model is already loaded.");
+  leased = tier;
+  return () => {
+    leased = undefined;
+  };
+}
+export function removeModel(tier: Tier = "lite") {
+  if (inUse || leased === tier)
+    throw Error("Finish the active session or download first.");
+  const weight = file(models[tier].name);
+  if (weight.exists) weight.delete();
+  const other = file(models[tier === "lite" ? "full" : "lite"].name);
+  const ref = file(reference.name);
+  if (!other.exists && ref.exists) ref.delete();
 }
 function cancelled(signal: AbortSignal) {
   if (signal.aborted) throw Error("Model preparation cancelled.");
@@ -71,6 +74,7 @@ async function valid(
 export async function ensureFiles(
   signal: AbortSignal,
   progress: (bytes: number, stage: string) => void,
+  tier: Tier = "lite",
 ) {
   if (inUse) throw Error("Model setup is already running.");
   inUse = true;
@@ -78,7 +82,7 @@ export async function ensureFiles(
     directory().create({ intermediates: true, idempotent: true });
     await excludeFromBackup("tilawa-v2");
     let done = 0;
-    for (const spec of files) {
+    for (const spec of modelFiles(tier)) {
       cancelled(signal);
       const dest = file(spec.name),
         temp = file(spec.name + ".part");

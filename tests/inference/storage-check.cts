@@ -7,12 +7,18 @@ import {
   storage,
   removeModel,
   installedBytes,
+  leaseModel,
   totalBytes,
 } from "../../src/services/model-storage";
-import { RecordingWriter, recordingFile } from "../../src/services/recordings";
+import { models, downloadSize } from "../../src/services/model-registry";
+import {
+  RecordingWriter,
+  recordingFile,
+  restoreRecording,
+} from "../../src/services/recordings";
 const harness = require("./fs-harness.cjs");
 async function check() {
-  const [model, reference] = process.argv.slice(2);
+  const [model, reference, full] = process.argv.slice(2);
   if (!model || !reference)
     throw Error("Supply verified Lite and ref-v3 files.");
   harness.copy.set(files[0].url, model);
@@ -66,6 +72,22 @@ async function check() {
     harness.copy.set(url, model);
     await checkFiles();
     assert.equal(harness.downloadCalls, count + 1);
+    if (full) {
+      harness.copy.set(models.full.url, full);
+      await ensureFiles(signal(), () => {}, "full");
+      const downloads = harness.downloadCalls;
+      harness.copy.clear();
+      await ensureFiles(signal(), () => {}, "lite");
+      await ensureFiles(signal(), () => {}, "full");
+      assert.equal(harness.downloadCalls, downloads);
+      assert.equal(installedBytes("full"), downloadSize("full"));
+      const release = leaseModel("full");
+      assert.throws(() => removeModel("full"), /session/);
+      removeModel("lite");
+      assert.equal(installedBytes("full"), downloadSize("full"));
+      release();
+      removeModel("full");
+    }
     removeModel();
     assert.deepEqual(await storage.keys(), []);
     assert.equal(installedBytes(), 0);
@@ -80,6 +102,12 @@ async function check() {
     assert.equal(view.getInt16(44, true), -16384);
     assert.equal(view.getInt16(50, true), 32767);
     assert.throws(() => recordingFile("../s-test.wav"));
+    const recoverId = "s-interrupted";
+    const interrupted = await RecordingWriter.create(recoverId);
+    await interrupted.append(new Float32Array(1600), 16000);
+    const recovered = await restoreRecording(recoverId);
+    assert.deepEqual(recovered, { name: recoverId + ".wav", ms: 100 });
+    assert.equal((await restoreRecording(recoverId))?.ms, 100);
     const empty = await RecordingWriter.create("s-empty");
     assert.equal(await empty.finish(), undefined);
     recordingFile("s-test.wav").delete();

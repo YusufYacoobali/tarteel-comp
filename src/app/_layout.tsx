@@ -42,6 +42,10 @@ function Navigation() {
             }}
           />
           <Stack.Screen name="activity" options={{ title: "Activity" }} />
+          <Stack.Screen
+            name="diagnostics"
+            options={{ title: "Developer diagnostics" }}
+          />
           <Stack.Screen name="settings" options={{ title: "Settings" }} />
           <Stack.Screen name="revision" options={{ title: "Revision" }} />
           <Stack.Screen

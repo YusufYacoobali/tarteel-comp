@@ -1,9 +1,13 @@
+import { AudioPipeline, type Consume } from "./audio-pipeline";
+import { toByteArray } from "base64-js";
 type Packet = {
   streamId: number;
   sampleRate: number;
   channels: number;
   frameOffset: number;
-  samples: number[];
+  samples?: number[];
+  pcm16?: string;
+  capturedAt?: number;
 };
 type Stopped = { streamId: number; frames: number; reason: string };
 type Events = {
@@ -24,14 +28,17 @@ export async function connectCapture(
   native: Stream,
   consume: (pcm: Float32Array, rate: number) => Promise<void>,
   interrupted: (message: string) => void,
+  record?: Consume,
+  shared?: AudioPipeline,
+  clock?: (offsetMs: number, wall: number) => void,
 ) {
   let id: number | undefined,
-    offset = 0,
-    queue = Promise.resolve(),
     failure: Error | undefined,
     nativeFailure: Error | undefined,
     stopping = false,
     stopResult: Promise<void> | undefined;
+  const pipeline = shared ?? new AudioPipeline(consume, interrupted, record);
+  const base = pipeline.accepted;
   let notifyStopped!: (v: Stopped) => void;
   const stopped = new Promise<Stopped>((r) => {
     notifyStopped = r;
@@ -40,28 +47,32 @@ export async function connectCapture(
     native.addListener("onPcm", (p) => {
       if (id !== undefined && p.streamId !== id) return;
       id = p.streamId;
-      queue = queue
-        .then(async () => {
-          try {
-            if (failure) return;
-            if (
-              p.frameOffset !== offset ||
-              p.channels !== 1 ||
-              p.sampleRate <= 0
-            )
-              throw Error("Microphone frames were interrupted.");
-            await consume(Float32Array.from(p.samples), p.sampleRate);
-            offset += p.samples.length;
-          } finally {
-            await native.ackAsync(p.streamId);
-          }
-        })
-        .catch((err) => {
-          if (!failure) {
-            failure = err;
-            interrupted(String(err));
-          }
-        });
+      try {
+        if (p.channels !== 1) throw Error("Expected a mono microphone.");
+        let pcm: Float32Array;
+        if (p.pcm16 !== undefined) {
+          const bytes = toByteArray(p.pcm16);
+          if (bytes.length % 2) throw Error("Incomplete native audio sample.");
+          const v = new DataView(
+            bytes.buffer,
+            bytes.byteOffset,
+            bytes.byteLength,
+          );
+          pcm = new Float32Array(bytes.length / 2);
+          for (let i = 0; i < pcm.length; i++)
+            pcm[i] = v.getInt16(i * 2, true) / 32768;
+        } else pcm = Float32Array.from(p.samples ?? []);
+        if (p.frameOffset === 0 && p.capturedAt !== undefined)
+          clock?.((base * 1000) / p.sampleRate, p.capturedAt);
+        pipeline.accept(pcm, p.sampleRate, base + p.frameOffset, p.capturedAt);
+      } catch (e) {
+        failure = Error(String(e));
+        interrupted(failure.message);
+      }
+      void native.ackAsync(p.streamId).catch((e) => {
+        failure = Error(String(e));
+        interrupted(failure.message);
+      });
     }),
     native.addListener("onError", (p) => {
       if (id === undefined || id === p.streamId) {
@@ -84,6 +95,7 @@ export async function connectCapture(
     throw err;
   }
   return {
+    stats: () => pipeline.stats(),
     stop() {
       if (stopResult) return stopResult;
       stopping = true;
@@ -100,14 +112,18 @@ export async function connectCapture(
               );
             }),
           ]);
-          await queue;
+          pipeline.missing = Math.max(
+            pipeline.missing,
+            base + end.frames - pipeline.accepted,
+          );
+          await pipeline.drain();
           if (failure || nativeFailure) throw failure ?? nativeFailure;
-          if (offset !== end.frames)
+          if (pipeline.accepted !== base + end.frames)
             throw Error("Capture ended with missing audio frames.");
         } finally {
           clearTimeout(timer);
-          await queue;
           remove();
+          await pipeline.drain();
         }
       })();
       return stopResult;
