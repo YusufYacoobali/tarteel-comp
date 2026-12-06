@@ -1,0 +1,11 @@
+{
+  "transport": "Android Expo FileSystem HTTP over an adb loopback connection",
+  "firstPublicRequest": "Guest DNS could not resolve github.com",
+  "publicRetry": "Environment proxy certificate chain outside system trust store",
+  "partialFilesAfterCancellation": 0,
+  "cancelledAt": 90112,
+  "verified": [
+    24684101,
+    33201319
+  ]
+}
