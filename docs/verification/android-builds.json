@@ -1,0 +1,20 @@
+[
+  {
+    "filename": "Tilawah-Android-arm64.apk",
+    "abi": "arm64-v8a",
+    "bytes": 116828372,
+    "sha256": "7e5f544e7464405bb79233d1d68de187b7c81a2e29b095e2f831b99d51971b56",
+    "hermesBytes": 5782572,
+    "hermesSha256": "3e3be69b7ad46004bdcdb54a0d15618b478bd4f93dd2b4222c92d7f98acbc67f",
+    "libraries": 27
+  },
+  {
+    "filename": "Tilawah-Android-x86_64.apk",
+    "abi": "x86_64",
+    "bytes": 121115323,
+    "sha256": "ddd0662eddc2760b671f7a44ae7cb460137d1bf479fc597bfb6a056adb1896cc",
+    "hermesBytes": 5782572,
+    "hermesSha256": "3e3be69b7ad46004bdcdb54a0d15618b478bd4f93dd2b4222c92d7f98acbc67f",
+    "libraries": 27
+  }
+]

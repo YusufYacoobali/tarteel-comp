@@ -1,6 +1,7 @@
 """Exercise the production web export. Requires Playwright, Chromium, and an HTTP-served dist/."""
 
 import argparse
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -11,6 +12,7 @@ parser.add_argument("--width", type=int, default=393)
 parser.add_argument("--height", type=int, default=852)
 parser.add_argument("--animated", action="store_true")
 parser.add_argument("--screenshots", type=Path)
+parser.add_argument("--all-pages", action="store_true", help="Check every printed ayah line and word box")
 args = parser.parse_args()
 if args.screenshots:
     args.screenshots.mkdir(parents=True, exist_ok=True)
@@ -70,6 +72,42 @@ with sync_playwright() as playwright:
             """n => Math.abs(document.querySelector('[data-testid="mushaf-page-'+n+'"]')?.getBoundingClientRect().x) < .1""",
             arg=n,
         )
+
+    if args.all_pages:
+        chunks = Path(__file__).resolve().parents[1] / "src/data/generated"
+        sources = sorted(chunks.glob("pages-*.json"), key=lambda f: int(f.stem.split("-")[1]))
+        pages = [p for f in sources for p in json.loads(f.read_text())]
+        assert len(pages) == 847
+        total_words = 0
+        total_lines = 0
+        page.context.set_offline(True)
+        for number, original in enumerate(pages, start=1):
+            if number > 1:
+                page.get_by_role("button", name="Next page").click()
+                settled(number)
+            rows = page.get_by_test_id(f"mushaf-page-{number}").locator('[data-testid^="mushaf-line-"]')
+            rendered = rows.evaluate_all("""rows => rows.map(row => {
+                let previous = Infinity;
+                const words = [...row.querySelectorAll('[data-testid^="word-"]')];
+                for (const word of words) {
+                    const box = word.getBoundingClientRect();
+                    if (box.width <= 0 || box.height <= 0 || box.left < -0.1 ||
+                        box.right > window.innerWidth + 0.1 || box.right > previous + 0.1 ||
+                        word.scrollWidth > word.clientWidth + 1) {
+                        throw Error("Unexpected word bounds at " + word.dataset.testid);
+                    }
+                    previous = box.left;
+                }
+                return [row.dataset.testid, words.map(word => word.textContent)];
+            })""")
+            expected = [[f"mushaf-line-{line[1]}", line[4]] for line in original if line[0] == "ayah"]
+            assert rendered == expected, f"Rendered text or printed line mismatch on page {number}"
+            total_lines += len(expected)
+            total_words += sum(len(words) for _, words in expected)
+        print(f"All {len(pages)} offline pages, {total_lines} ayah lines and {total_words} visible words/markers passed at {args.width} × {args.height}.", flush=True)
+        page.context.set_offline(False)
+        jump(1)
+        settled(1)
 
     snap("opening")
     page.context.set_offline(True)
