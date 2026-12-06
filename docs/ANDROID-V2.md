@@ -8,9 +8,20 @@ A fresh checkout installed 819 packages with `npm ci`. TypeScript and Expo ESLin
 
 The API 31 emulator's x86_64 standalone test APK compiled with the updated Kotlin microphone module and bundled Hermes JavaScript. Android signature verification passed. The APK contains ONNX Runtime and Hermes. The generated Expo module list names QuranAudioStreamModule and MainApplication registers OnnxruntimePackage. [Signed emulator APK inventory](verification/v2/android-emulator-build.json)
 
-The Linux source build produced an ARM64 release APK for sideloading (61,945,575 bytes, SHA-256 `1d97f0ed14148f30f78717a27a32fc3ae66b1d37032ae971c0c1ded304b870fe`). Android's signature verifier accepted its v2 signature. The minified APK contains the microphone and ONNX package registrations, the ARM64 ONNX library and the production Hermes bundle. Settings opened in the x86_64 standalone build. First-use HTTPS downloads, live microphone inference on each tier and phone-specific performance are pending physical-device checks. The APK uses a local testing key. [ARM64 release inventory](verification/v2/android-release.json) · [Windows release instructions](../README.md#windows-release-build)
+The Linux source build produced an ARM64 release APK for sideloading (61,945,575 bytes, SHA-256 `1d97f0ed14148f30f78717a27a32fc3ae66b1d37032ae971c0c1ded304b870fe`). Android's signature verifier accepted its v2 signature. The minified APK contains the microphone and ONNX package registrations, the ARM64 ONNX library and the production Hermes bundle. Settings opened in the x86_64 standalone build. The APK uses a local testing key. [ARM64 release inventory](verification/v2/android-release.json) · [Windows release instructions](../README.md#windows-release-build)
 
-Expo prebuild generated the Windows-specific Gradle setup from a clean Android project. The Windows SDK package for CMake 3.31.6 contains Ninja 1.12.1 with the long-path-aware manifest. The release APK was built on Linux. A native Windows build remains unverified.
+### Windows release on a Galaxy A15
+
+`npx expo run:android --variant release` built all four Android ABIs on Windows with CMake 3.31.6 and Ninja 1.12.1, upgraded the existing app in place and launched it on a Samsung SM-A155F running Android 15. The APK was 205,675,108 bytes (SHA-256 `15e5c4995328c9fb50d686e09d967640581853bba39bf83407db966b332c103d`). Settings downloaded and verified Lite and Full. After a cold start with Metro stopped, both models ran on ONNX Runtime CPU with SDK `2.0.2-tilawah.1` and reference `ref-v3`.
+
+The file diagnostics processed the 28.6-second Ya-Sin 36:1–5 fixture. For the paced test, the same WAV was resampled to 16 kHz with a polyphase filter and the passage was set to 36:1:1 through 36:5:3. Each run followed 11 display words, ended at 36:5:3 and reported zero missing frames. [Pinned input and checksum](../scripts/inference-fixtures.sh)
+
+| File test | Lite elapsed | Full elapsed | Lite / Full inference real-time factor |
+| --- | ---: | ---: | ---: |
+| Free following, original 44.1 kHz WAV, unpaced | 41.2 s | 42.1 s | 1.35 / 1.39 |
+| Declared memorisation, 16 kHz WAV, real-time pacing | 28.8 s | 28.8 s | 0.33 / 0.37 |
+
+The reader's Android accessibility hierarchy matched the source text and right-to-left line layout on pages 1 and 2. Physical microphone capture and long-session thermal performance remain separate acceptance checks. [Phone checklist](ANDROID-ACCEPTANCE.md)
 
 ## Models and passage support
 

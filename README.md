@@ -42,11 +42,12 @@ Use JDK 21, Node 24 and a USB-debugging-enabled Android phone. In Android Studio
 ```powershell
 git clone https://github.com/YusufYacoobali/tarteel-comp.git C:\src\tilawah
 cd C:\src\tilawah
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk" # Adjust for a custom SDK location.
 npm ci
 npx expo run:android --variant release
 ```
 
-For a checkout with an existing generated `android` directory, run `npx expo prebuild --platform android --no-install` once after pulling the update. Expo applies the Windows configuration to the app and its native dependencies. Android SDK CMake 3.31.6 supplies long-path-aware Ninja 1.12.1. Gradle gives each checkout and module its own short CMake directory under the user's temporary directory, and CMake shortens long object paths at 220 characters. A short checkout path also helps npm, Git and other tools that handle generated sources.
+For an existing checkout, run `npm ci` after pulling a changed lockfile to pick up the pinned Tilawa SDK. If the checkout already has a generated `android` directory, run `npx expo prebuild --platform android --no-install` once after a config plugin changes. Then use the release command above. Gradle registers the Windows CMake settings before Expo and React Native configure the app. Android SDK CMake 3.31.6 supplies long-path-aware Ninja 1.12.1. Each module gets its own CMake build directory and a 220-character object path limit.
 
 ### Linux source build
 

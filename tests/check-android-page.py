@@ -12,9 +12,9 @@ parser.add_argument("page", type=int)
 parser.add_argument("hierarchy", type=Path, help="XML from adb shell uiautomator dump")
 args = parser.parse_args()
 data = Path(__file__).resolve().parents[1] / "src/data/generated"
-pages = json.loads((data / f"pages-{(args.page - 1) // 20}.json").read_text())
+pages = json.loads((data / f"pages-{(args.page - 1) // 20}.json").read_text(encoding="utf-8"))
 rows = pages[(args.page - 1) % 20]
-verses = json.loads((data / "navigation.json").read_text())["verses"]
+verses = json.loads((data / "navigation.json").read_text(encoding="utf-8"))["verses"]
 ordered = sorted((entry[0], key) for key, entry in verses.items())
 starts = [first for first, _ in ordered]
 opener = gzip.open if args.hierarchy.suffix == ".gz" else open
