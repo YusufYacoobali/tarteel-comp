@@ -2,6 +2,14 @@
 // Set it to the extracted header tree after the task has been registered.
 gradle.projectsEvaluated {
     gradle.rootProject.allprojects { project ->
+        def override = System.getenv('REACT_NATIVE_BOOST_PATH')
+        if (override && project.tasks.names.contains('prepareBoost')) {
+            // Upstream records only the source path strings for Prefab. Refresh its
+            // headers when repairing a previously empty or incomplete Boost tree.
+            project.tasks.named('preparePrefab').configure {
+                inputs.dir(project.file(override)).withPropertyName('tilawahBoostHeaders')
+            }
+        }
         project.tasks.matching { it.name == 'prepareBoost' }.configureEach { task ->
             def source = System.getenv('REACT_NATIVE_BOOST_PATH')
             if (source && task.hasProperty('boostPath')) {

@@ -10,6 +10,7 @@
 | Visual review and interaction | Passed on Chromium at 393 × 852 and 320 × 640 | Inspected actual rendered pages including 1, 3, 100, 808 and 847. Automated checks measured the word boxes, limited the mounted page window to three and checked for clipped words. On page 808, all three themes and conceal, word reveal and peek retained the same geometry. The narrower run enabled animations. Adjacent page turns worked with the browser set offline. Roomier reading, resetting a passage, saving hints and reopening a saved page and bookmark passed. |
 | File installer and local recording | Passed with an actual temporary filesystem and an Expo filesystem test adapter | Used the genuine model and reference. Verified insufficient space, partial-file cleanup on cancel, successful retry, network-free cache validation, same-size corruption repair, deletion, WAV header, normalised PCM conversion and empty recording cleanup. OS-native download, playback, permission prompts and backup exclusion require separate mobile checks. |
 | Android and iOS project generation | Passed | Expo SDK 58 generated both native projects, including in a fresh checkout. The Android Kotlin PCM module compiled against the selected SDK. Apple autolinking resolved the local pod and Swift class QuranAudioStreamModule. |
+| Standalone Android emulator APK | Built and signature verified | The x86_64 build compiled React Native, Hermes, the PCM module and the ORT bridge. APK inspection found the production Hermes bundle (5,807,308 bytes), IndoPak font, and native ORT, JSI and Hermes libraries. The local debug signature verified with Android build-tools 37.0.0. |
 | Metro and Hermes compilation | Passed | Expo exported web and both native platforms. Both mobile bundles compiled to Hermes bytecode with the pinned SDK and its ESM/JSON dependencies. |
 
 [Opening page](verification/opening.png) · [Dense page in dark mode](verification/page-808-dark.png) · [Same page concealed](verification/page-808-concealed.png)
@@ -36,13 +37,19 @@ The pinned test is the fork’s 28.6004-second recording of Ya-Sin 36:1–5, mon
 
 The desktop clean runs took 8.30 seconds in free mode and 6.52 seconds in declared mode, corresponding to real-time factors of 0.29 and 0.23 on this shared Linux host. The emulator and builds were active concurrently. These timings describe the desktop SDK pipeline. The app retains the SDK’s default checker policy. Recording review seeks to the first checker evidence for an occurrence and retains the later decision time separately. Production feedback uses confirmed events, keeps hints separate and never calculates an accuracy percentage. [Full events, states and timings](verification/node-lite.jsonl)
 
+## Thirty minutes of recitation on Node
+
+Lite processed 1,800 seconds of the repeated Ya-Sin recording in one free-recitation session. It accepted 18,062 sequential PCM blocks, flushed to 36:5:3, and retained zero audio-evidence records. The run took 1,235.83 seconds on the shared Linux host, a real-time factor of 0.69. Median block processing took 38.8 ms, the 95th percentile took 212.2 ms and the longest block took 3,404.7 ms. Each push was awaited before the next block was submitted. This measures processing time. Live capture can also accumulate audio while inference is busy.
+
+Process resident memory measured 568.5 MiB at the first sample, reached 666.2 MiB in the one-minute samples, and ended at 660.8 MiB. The endpoint increase was 92.3 MiB. A single unpaced host run cannot establish leak-free long-term operation, phone thermals, battery consumption or mobile capture-to-highlight latency. [Minute-by-minute observations](verification/node-endurance.jsonl)
+
 ## Native execution and release gates
 
 **Android acoustic parity passed.** ONNX Runtime 1.24.3 accepted all 75 inputs and returned 304 finite log probabilities. The largest absolute difference from Node was **0.00000763**, below the test tolerance of 0.01.
 
 The Android native probe uses the official 1.24.3 Android AAR and the exact Lite ONNX model. It captures a real first acoustic window and its recurrent inputs from the matching Node backend, including int64 tensors. The device binary requests the same output head, checks shape and finiteness, and compares every log probability against the captured Node result. This covers the acoustic backend independently of the React Native adapter, microphone, tracker and checker.
 
-The environment is Linux with a software-emulated Android x86_64 API 30 image. The standard Gradle build encountered restricted access to React Native’s binary Maven host. The source build substitutes the React Native/Hermes projects from the locked dependency. The iOS toolchain requires macOS and Xcode.
+The environment is Linux. The acoustic probe ran on a software-emulated Android x86_64 API 30 image. The standard Gradle build encountered restricted access to React Native’s binary Maven host. The successful standalone APK build substitutes the React Native/Hermes projects from the locked dependency. Its optional Gradle init script supplies the extracted Boost 1.83 headers and ensures that incremental Prefab regeneration tracks those headers. The iOS toolchain requires macOS and Xcode.
 
 No physical Android phone or iPhone was available. The app offers Lite. Full is withheld pending real-device measurements. The following release gates remain open wherever the results above do not explicitly cover them.
 
@@ -70,6 +77,7 @@ python tests/reader-browser.py http://127.0.0.1:3941 --chromium /usr/bin/chromiu
 bash scripts/inference-fixtures.sh /tmp/tilawah-fixtures
 npm ci --prefix tests/inference
 node tests/inference/recitation.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/multi_036_001_005.wav
+node tests/inference/sustained.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/multi_036_001_005.wav
 
 # Exercise the application installer and WAV writer using a disk-backed test adapter
 MODEL=/tmp/tilawah-fixtures/cache/tilawa-v2-lite-c16-l128-int8@1/model.onnx
