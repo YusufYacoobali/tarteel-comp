@@ -8,6 +8,7 @@
 | Full Quran regeneration | Passed | All pinned inputs, font and ref-v3 passed SHA-256 verification. Regeneration reproduced every output file, 847 pages, 10,995 rows and all 6,236 ayahs. Unresolved mapping count was zero. |
 | Application regression suite | Passed | A clean locked npm install, TypeScript, ESLint and 13 tests. Every one of 83,668 display tokens round-tripped to its page and line. Every one of 77,433 reference words mapped to spoken text in its own ayah. Tests also covered all navigation indexes, checker lifecycles, holds, playback timestamps for delayed checker decisions, manual practice, late PCM, final drain, corrupt preferences, 15,000 bookmarks and over 2,000 sessions. |
 | Visual review and interaction | Passed on Chromium at 393 × 852 and 320 × 640 | Inspected actual rendered pages including 1, 3, 100, 808 and 847. Automated checks measured the word boxes, limited the mounted page window to three and checked for clipped words. On page 808, all three themes and conceal, word reveal and peek retained the same geometry. The narrower run enabled animations. Adjacent page turns worked with the browser set offline. Roomier reading, resetting a passage, saving hints and reopening a saved page and bookmark passed. |
+| Fresh Android install, offline reader and page turns | Passed on a 320 × 640 x86_64 Android API 31 Automated Test Device | Installed the ordinary standalone APK, enabled airplane mode, disabled Wi-Fi and cold-started before any model files existed. Turned from Al-Fatihah through pages 2 and 3. UIAutomator exposed all 175 words and markers across 26 ayah lines, including the 13-line third page. Each native string, word address and right-to-left line order matched the dataset. |
 | File installer and local recording | Passed with an actual temporary filesystem and an Expo filesystem test adapter | Used the genuine model and reference. Verified insufficient space, partial-file cleanup on cancel, successful retry, network-free cache validation, same-size corruption repair, deletion, WAV header, normalised PCM conversion and empty recording cleanup. OS-native download, playback, permission prompts and backup exclusion require separate mobile checks. |
 | Android and iOS project generation | Passed | Expo SDK 58 generated both native projects, including in a fresh checkout. The Android Kotlin PCM module compiled against the selected SDK. Apple autolinking resolved the local pod and Swift class QuranAudioStreamModule. |
 | Standalone Android emulator APK | Built and signature verified | The x86_64 build compiled React Native, Hermes, the PCM module and the ORT bridge. APK inspection found the production Hermes bundle (5,807,308 bytes), IndoPak font, and native ORT, JSI and Hermes libraries. The local debug signature verified with Android build-tools 37.0.0. |
@@ -51,6 +52,8 @@ The Hermes libraries shipped in the x86_64 APK ran a separate bytecode check ins
 
 The Android native probe uses the official 1.24.3 Android AAR and the exact Lite ONNX model. It captures a real first acoustic window and its recurrent inputs from the matching Node backend, including int64 tensors. The device binary requests the same output head, checks shape and finiteness, and compares every log probability against the captured Node result. This covers the acoustic backend independently of the React Native adapter, microphone, tracker and checker.
 
+The API 31 automated image ran under software CPU emulation. Its first boot restarted the Android framework after a system watchdog timeout. After increasing the guest hardware timeout multiplier, it completed boot and installed the app. The first-launch timing command timed out after 105 seconds while the app was initialising. The reader subsequently became interactive. The screenshot framebuffer was black, so native text and layout checks used the accessibility hierarchy. Mobile first-paint and frame-rate targets remain unverified on representative hardware.
+
 The environment is Linux. The acoustic probe ran on a software-emulated Android x86_64 API 30 image. The standard Gradle build encountered restricted access to React Native’s binary Maven host. The successful standalone APK build substitutes the React Native/Hermes projects from the locked dependency. Its optional Gradle init script supplies the extracted Boost 1.83 headers and ensures that incremental Prefab regeneration tracks those headers. The iOS toolchain requires macOS and Xcode.
 
 No physical Android phone or iPhone was available. The app offers Lite. Full is withheld pending real-device measurements. The following release gates remain open wherever the results above do not explicitly cover them.
@@ -71,6 +74,9 @@ npm ci
 npm run verify
 python scripts/import-mushaf.py --check
 npx expo export --platform all
+
+# Validate the captured native Android view hierarchies against the printed pages
+for p in 1 2 3; do python tests/check-android-page.py "$p" "docs/verification/android-page-$p.xml.gz"; done
 
 # Chromium reader regression, using a separately running local static server for dist/
 python tests/reader-browser.py http://127.0.0.1:3941 --chromium /usr/bin/chromium
