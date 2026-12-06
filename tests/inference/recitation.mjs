@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createRequire } from "node:module";
 import { createTilawa, readWav } from "@tilawa/core/node";
+
+// Load the same TypeScript event translation and IndoPak indexes used by the reader.
+const require = createRequire(import.meta.url);
+require("tsx/cjs");
+const { translate, updateIssue } = require("../../src/services/engine-events.ts");
+const { locate } = require("../../src/services/quran-repository.ts");
 
 const [cacheDir, wavPath] = process.argv.slice(2);
 if (!cacheDir || !wavPath)
@@ -82,8 +89,15 @@ try {
     const states = new Set(),
       lifecycle = [],
       started = performance.now();
+    const displayIssues = new Map();
     let last = null;
+    let displayLast = null;
     s.subscribe((e) => {
+      const event = translate(e, !!declared);
+      if (event?.type === "position" && event.words.length)
+        displayLast = locate(event.words.at(-1)).key;
+      if (event?.type === "checker")
+        displayIssues.set(event.issue.id, updateIssue(displayIssues.get(event.issue.id), event.issue));
       if (e.type === "position") {
         states.add(e.state);
         if (e.state === "locked" && !e.spanHold && !e.hold)
@@ -114,6 +128,21 @@ try {
         .mistakes()
         .filter((m) => m.state === "confirmed")
         .map((m) => [m.errorClass, m.location.ayah, m.location.word]);
+      const displayConfirmed = [...displayIssues.values()]
+        .filter((issue) => issue.state === "confirmed")
+        .map((issue) => ({
+          kind: issue.kind,
+          address: locate(issue.words[0]).key,
+          evidenceMs: issue.timeMs,
+          decisionMs: issue.decisionMs,
+        }));
+      assert.deepEqual(
+        displayConfirmed.map((i) => [i.kind, i.address]).sort(),
+        confirmed.map(([kind, ayah, word]) => [kind, `36:${ayah}:${word}`]).sort(),
+      );
+      assert.ok(displayConfirmed.every((i) => i.evidenceMs <= i.decisionMs));
+      if (name.startsWith("clean") || name === "pause")
+        assert.equal(displayLast, "36:5:3");
       console.log(
         JSON.stringify({
           name,
@@ -123,6 +152,8 @@ try {
           states: [...states],
           confirmed,
           lifecycle,
+          displayLast,
+          displayConfirmed,
         }),
       );
       if (name.startsWith("clean") || name === "pause") {

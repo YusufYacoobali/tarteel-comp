@@ -2,19 +2,19 @@
   {
     "filename": "Tilawah-Android-arm64.apk",
     "abi": "arm64-v8a",
-    "bytes": 116828372,
-    "sha256": "7e5f544e7464405bb79233d1d68de187b7c81a2e29b095e2f831b99d51971b56",
-    "hermesBytes": 5782572,
-    "hermesSha256": "3e3be69b7ad46004bdcdb54a0d15618b478bd4f93dd2b4222c92d7f98acbc67f",
+    "bytes": 116805260,
+    "sha256": "5c054a5febbd07bc1d0a7ded9b2f08dc034be9e12cb48923d9c4f298f1009b51",
+    "hermesBytes": 5784196,
+    "hermesSha256": "b811e076b5fb67ec02240700433c72e9a5fdde99cbc3c9d38356e1c2ee50f92a",
     "libraries": 27
   },
   {
     "filename": "Tilawah-Android-x86_64.apk",
     "abi": "x86_64",
-    "bytes": 121115323,
-    "sha256": "ddd0662eddc2760b671f7a44ae7cb460137d1bf479fc597bfb6a056adb1896cc",
-    "hermesBytes": 5782572,
-    "hermesSha256": "3e3be69b7ad46004bdcdb54a0d15618b478bd4f93dd2b4222c92d7f98acbc67f",
+    "bytes": 126899577,
+    "sha256": "f62118d177e6314d33f008cd533196103c26c109876eb91503d05184512a104e",
+    "hermesBytes": 5784196,
+    "hermesSha256": "b811e076b5fb67ec02240700433c72e9a5fdde99cbc3c9d38356e1c2ee50f92a",
     "libraries": 27
   }
 ]
