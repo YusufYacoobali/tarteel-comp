@@ -1,0 +1,32 @@
+{
+  "device": "Android API 31 x86_64 software emulator",
+  "modelInstalled": false,
+  "airplaneMode": true,
+  "deniedMessage": "Microphone access is needed to listen. You can continue practising manually.",
+  "retryPermission": "While using the app",
+  "recordingControlAfterGrant": "Finish",
+  "captureStopMessage": "Error: Audio processing fell behind. Please restart listening.",
+  "recordedWav": {
+    "sampleRate": 16000,
+    "channels": 1,
+    "frames": 17600,
+    "sampleBytes": 2,
+    "fileBytes": 35244,
+    "sha256": "97b410cf0dd76a76c8973c0e1b36ae3bea6fbc84c5bf9f5aa9029a4e281324d0"
+  },
+  "persistedSession": {
+    "mode": "recording",
+    "audioMs": 1100,
+    "wasRecorded": true,
+    "passage": {
+      "first": 1,
+      "last": 35
+    },
+    "hints": [],
+    "issues": []
+  },
+  "player": {
+    "loadedDuration": "0:01",
+    "reachedEnd": "0:01 / 0:01"
+  }
+}
