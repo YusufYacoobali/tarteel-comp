@@ -2,6 +2,12 @@
 
 The app branch is `v2-android-ai`, based on restoration commit `5b48f78`. It uses Tilawa `2.0.2-tilawah.1` at `f09e97cef70003810adadac9f6db5e7ae41a1fe3`. Both tiers use the on-device ONNX CPU provider. A phone needs a network connection to install its selected model once. [App branch](https://github.com/YusufYacoobali/tarteel-comp/tree/v2-android-ai) · [SDK revision](https://github.com/YusufYacoobali/tilawa-ai/commit/f09e97cef70003810adadac9f6db5e7ae41a1fe3) · [Physical-device acceptance checklist](ANDROID-ACCEPTANCE.md)
 
+## Build and regression evidence
+
+A fresh checkout installed 819 packages with `npm ci`. TypeScript and Expo ESLint passed. All 21 app tests passed, including the segmented passage, audio accounting and model lifecycle regressions. A production web export passed the complete 847-page layout sweep and the manual practice, hint, theme and bookmark scenarios.
+
+The API 31 emulator's x86_64 standalone test APK compiled with the updated Kotlin microphone module and bundled Hermes JavaScript. Android signature verification passed. The APK contains ONNX Runtime and Hermes. The generated Expo module list names QuranAudioStreamModule and MainApplication registers OnnxruntimePackage. [Signed emulator APK inventory](verification/v2/android-emulator-build.json)
+
 ## Models and passage support
 
 | Asset | Bytes | SHA-256 |

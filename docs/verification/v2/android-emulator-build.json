@@ -1,0 +1,50 @@
+{
+  "apk": "app-debug.apk",
+  "bytes": 121196231,
+  "sha256": "fd2ebe91e7270405cf16431f37e9f33c5e8aa73bba0c6722b434c5295a4f64b3",
+  "bundleBytes": 5863484,
+  "bundleSHA256": "f378bc61262476ef08c34e559cac771c50f7861e8f0c4e064fdff5dbe27d3ad9",
+  "nativeLibraries": [
+    "lib/x86_64/libappmodules.so",
+    "lib/x86_64/libc++_shared.so",
+    "lib/x86_64/libexpo-modules-core.so",
+    "lib/x86_64/libexpo-modules-jsi.so",
+    "lib/x86_64/libexpo-modules-v2.so",
+    "lib/x86_64/libexpo-modules-worklets.so",
+    "lib/x86_64/libfbjni.so",
+    "lib/x86_64/libgesturehandler.so",
+    "lib/x86_64/libgifimage.so",
+    "lib/x86_64/libhermestooling.so",
+    "lib/x86_64/libhermesvm.so",
+    "lib/x86_64/libimagepipeline.so",
+    "lib/x86_64/libjsi.so",
+    "lib/x86_64/libnative-filters.so",
+    "lib/x86_64/libnative-imagetranscoder.so",
+    "lib/x86_64/libonnxruntime.so",
+    "lib/x86_64/libonnxruntimejsi.so",
+    "lib/x86_64/libreact_codegen_rngesturehandler_codegen.so",
+    "lib/x86_64/libreact_codegen_rnscreens.so",
+    "lib/x86_64/libreact_codegen_rnsvg.so",
+    "lib/x86_64/libreact_codegen_safeareacontext.so",
+    "lib/x86_64/libreactnative.so",
+    "lib/x86_64/libreanimated.so",
+    "lib/x86_64/librnscreens.so",
+    "lib/x86_64/libstatic-webp.so",
+    "lib/x86_64/libworklets.so",
+    "lib/x86_64/libzstd-kmp.so"
+  ],
+  "registeredModules": [
+    "QuranAudioStreamModule",
+    "OnnxruntimePackage"
+  ],
+  "signature": [
+    "Verifies",
+    "Verified using v1 scheme (JAR signing): false",
+    "Verified using v2 scheme (APK Signature Scheme v2): true",
+    "Verified using v3 scheme (APK Signature Scheme v3): false",
+    "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+    "Verified using v3.2 scheme (APK Signature Scheme v3.2): false",
+    "Verified using v4 scheme (APK Signature Scheme v4): false"
+  ],
+  "package": "package: name='com.tilawah.app' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'"
+}
