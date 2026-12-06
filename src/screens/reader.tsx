@@ -162,6 +162,11 @@ export default function Reader() {
     stateRef.current = state;
     following.current = follow;
   }, [state, follow]);
+  useLayoutEffect(() => {
+    const id = current.at(-1);
+    if (id !== undefined && locate(id)?.page === state.page)
+      active.current?.diagnostics.committed(id);
+  }, [current, state.page]);
   useEffect(() => {
     if (mode || status !== "Recitation stopped") return;
     const timer = setTimeout(() => setStatus(""), 3000);
@@ -333,7 +338,8 @@ export default function Reader() {
     (ev: RecitationEvent, chosen: Mode) => {
       if (!live.current) return;
       if (ev.type === "capabilities") return;
-      if (chosen === "memorization") setMemory((old) => remember(old, ev));
+      if (chosen === "memorization" || ev.type === "checker")
+        setMemory((old) => remember(old, ev));
       if (ev.type === "checker") {
         if (
           ev.issue.state === "confirmed" &&
@@ -345,11 +351,19 @@ export default function Reader() {
         return;
       }
       if (!finishing.current) setStatus(ev.status);
+      const display =
+        chosen === "free" &&
+        !ev.words.length &&
+        ev.provisionalWords?.every(
+          (w) => locate(w)?.page === stateRef.current.page,
+        )
+          ? ev.provisionalWords
+          : ev.words;
       setCurrent((old) =>
-        ev.words.toString() === old.toString() ? old : ev.words,
+        display.toString() === old.toString() ? old : display,
       );
       if (chosen === "memorization" && ev.evidence.expected) {
-        const w = ev.evidence.expected;
+        const w = ev.evidence.hifdh?.next ?? ev.evidence.expected;
         setGuidance(w.surah + ":" + w.ayah + ":" + w.word);
       }
       if (!ev.words.length) return;
@@ -418,6 +432,7 @@ export default function Reader() {
       state.tier,
       state.diagnostics,
       segmented,
+      idOnPage,
     );
     active.current = session;
     try {

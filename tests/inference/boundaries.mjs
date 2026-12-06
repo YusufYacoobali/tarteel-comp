@@ -28,6 +28,8 @@ try {
     ["juz", "2:141:1", "2:142"],
     ["parallel-verses", "55:11:1", "55:18"],
   ]) {
+    if (process.argv.length > 5 && !process.argv.slice(5).includes(name))
+      continue;
     const passage = asDeclared({
       first: displayWord(first),
       last: displayWord(last + ":" + verses[last][1]),
@@ -63,6 +65,10 @@ try {
         );
       await session.end();
       assert.deepEqual(session.passage, passage);
+      if (process.env.TILAWAH_STRICT_ASSERT === "1") {
+        assert.equal(finalWord, last + ":" + verses[last][1]);
+        assert.equal(issues.filter((i) => i.state === "confirmed").length, 0);
+      }
       console.log(
         JSON.stringify({
           tier,

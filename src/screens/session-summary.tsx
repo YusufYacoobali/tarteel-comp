@@ -1,3 +1,4 @@
+import { issueLabel } from "../services/recitation-engine";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -120,7 +121,7 @@ export default function Summary() {
       const key =
         locate(issue.words[0])!.verse +
         " · " +
-        issue.kind.replaceAll("_", " ") +
+        issueLabel(issue) +
         " · " +
         issue.state;
       const list = groups.get(key) ?? [];

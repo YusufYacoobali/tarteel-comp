@@ -5,7 +5,9 @@ export type MistakeClass =
   | "wrong_word"
   | "omitted_word"
   | "added_word"
-  | "skipped_passage";
+  | "skipped_passage"
+  | "passage_deviation"
+  | "short_vowel";
 export type Issue = {
   id: string;
   kind: MistakeClass;
@@ -14,17 +16,23 @@ export type Issue = {
   /** First checker evidence on the captured audio timeline. */
   timeMs: number;
   decisionMs?: number;
+  expected?: string;
+  observed?: string;
+  heardAt?: import("@tilawa/core").WordRef;
+  evidenceIntervalMs?: [number, number];
 };
 export type Tracking =
   | "Finding your place"
   | "Listening"
   | "Following recitation"
+  | "Return to the expected passage"
   | "Tracking uncertain"
   | "Recitation stopped";
 export type RecitationEvent =
   | {
       type: "position";
       status: Tracking;
+      provisionalWords?: number[];
       words: number[];
       evidence: import("@tilawa/core").PositionEvent;
     }
@@ -41,6 +49,8 @@ export interface RecitationEngine {
   start(
     passage: DeclaredPassage | undefined,
     onEvent: (event: RecitationEvent) => void,
+    nextWord?: boolean,
+    policy?: import("@tilawa/core").SessionPolicy,
   ): void;
   pushAudio(pcm: Float32Array, rate: number): Promise<void>;
   end(): Promise<void>;
@@ -65,3 +75,22 @@ export type PracticeSession = {
   evaluatedMs?: number;
   diagnostics?: import("./diagnostics").DiagnosticsReport;
 };
+
+const vowelNames: Record<string, string> = {
+  a: "Fatha",
+  i: "Kasra",
+  u: "Damma",
+  "": "no short vowel",
+};
+export function issueLabel(issue: Issue) {
+  if (issue.kind === "passage_deviation")
+    return "Incorrect passage continuation";
+  if (issue.kind === "short_vowel") {
+    const a = vowelNames[issue.expected ?? "?"],
+      b = vowelNames[issue.observed ?? "?"];
+    return a && b
+      ? "Incorrect vowel — expected " + a + ", heard " + b
+      : "Incorrect short vowel";
+  }
+  return issue.kind.replaceAll("_", " ");
+}

@@ -65,9 +65,14 @@ const validRange = (p: unknown): p is Passage =>
 const validIssue = (i: unknown): i is Issue =>
   record(i) &&
   typeof i.id === "string" &&
-  ["wrong_word", "omitted_word", "added_word", "skipped_passage"].includes(
-    String(i.kind),
-  ) &&
+  [
+    "wrong_word",
+    "omitted_word",
+    "added_word",
+    "skipped_passage",
+    "passage_deviation",
+    "short_vowel",
+  ].includes(String(i.kind)) &&
   ["confirmed", "resolved", "suspected", "uncertain"].includes(
     String(i.state),
   ) &&

@@ -30,28 +30,6 @@ export function splitSurahs(p: Passage): Passage[] {
     };
   });
 }
-export function segmentEvent(
-  e: RecitationEvent,
-  index: number,
-  offset: number,
-): RecitationEvent {
-  if (!index) return e;
-  if (e.type === "checker")
-    return {
-      ...e,
-      issue: {
-        ...e.issue,
-        id: index + "/" + e.issue.id,
-        timeMs: e.issue.timeMs + offset,
-      },
-    };
-  if (e.type === "position")
-    return {
-      ...e,
-      evidence: { ...e.evidence, timeMs: e.evidence.timeMs + offset },
-    };
-  return e;
-}
 export class Practice {
   readonly id =
     "s-" +
@@ -60,7 +38,6 @@ export class Practice {
     Math.random().toString(36).slice(2, 10);
   private parts: Passage[];
   private part = 0;
-  private partOffset = 0;
   get nextPart() {
     return this.parts[this.part + 1];
   }
@@ -70,7 +47,7 @@ export class Practice {
   private nativeResources?: typeof import("./android-resources").androidResources;
   private resourceTimer?: ReturnType<typeof setInterval>;
   private transition?: Promise<void>;
-  private segments: { offset: number; wall: number }[] = [];
+  private segments: { offset: number; wall: number; monotonic?: number }[] = [];
   get paused() {
     return this.began && !this.capture;
   }
@@ -108,6 +85,7 @@ export class Practice {
     private tier: import("./model-registry").Tier = "lite",
     private measure = false,
     segmented = false,
+    private displayHint?: number,
   ) {
     this.diagnostics = new Diagnostics(tier, measure);
     this.parts =
@@ -125,11 +103,20 @@ export class Practice {
     });
   }
   private receive = (incoming: RecitationEvent) => {
-    const e = segmentEvent(incoming, this.part, this.partOffset);
-    this.diagnostics.event(e, (time) => {
-      const anchor = this.segments.findLast((x) => x.offset <= time);
-      return anchor ? anchor.wall + time - anchor.offset : undefined;
-    });
+    const e = incoming;
+    this.diagnostics.event(
+      e,
+      (time) => {
+        const anchor = this.segments.findLast((x) => x.offset <= time);
+        return anchor ? anchor.wall + time - anchor.offset : undefined;
+      },
+      (time) => {
+        const anchor = this.segments.findLast((x) => x.offset <= time);
+        return anchor?.monotonic === undefined
+          ? undefined
+          : anchor.monotonic + time - anchor.offset;
+      },
+    );
     if (e.type === "capabilities") {
       this.model = e.model;
       this.reference = e.reference;
@@ -175,20 +162,22 @@ export class Practice {
     check();
     if (this.mode !== "recording") {
       const passage =
-        this.mode === "memorization"
-          ? asDeclared(this.parts[0] ?? this.passage)
-          : undefined;
+        this.mode === "memorization" ? asDeclared(this.passage) : undefined;
       if (this.mode === "memorization" && !passage)
         throw Error("Choose an ordered range of spoken Quran words.");
       const { TilawaEngine, modelManager } = await import("./tilawa-engine");
       this.engine = await TilawaEngine.prepare(signal, progress, this.tier);
       Object.assign(this.diagnostics.report, {
         loadedTier: modelManager.info?.tier,
+        threads: modelManager.info?.threads,
         initMs: modelManager.info?.initMs,
         warmMs: modelManager.info?.warmMs,
       });
       check();
-      this.engine.start(passage, this.receive);
+      this.engine.start(passage, this.receive, false, {
+        hint: sdkBoundary(this.displayHint ?? this.passage.first) ?? undefined,
+        ...(this.measure && { onTiming: this.diagnostics.timing }),
+      });
     }
     const { SessionJournal } = await import("./session-journal");
     this.journal = new SessionJournal(this.id);
@@ -253,7 +242,8 @@ export class Practice {
       this.interrupted,
       undefined,
       this.pipeline,
-      (offset, wall) => this.segments.push({ offset, wall }),
+      (offset, wall, monotonic) =>
+        this.segments.push({ offset, wall, monotonic }),
     );
   }
   async pauseOrResume() {
@@ -285,14 +275,10 @@ export class Practice {
       return;
     const next = asDeclared(this.nextPart);
     if (!next) throw Error("The next Surah has no recitable words.");
-    const engine = this.engine;
     this.transition = (async () => {
       await this.capture?.stop();
       this.capture = undefined;
-      await engine.end();
-      this.partOffset = this.metrics?.processedMs ?? 0;
       this.part++;
-      engine.start(next, this.receive);
     })();
     try {
       await this.transition;

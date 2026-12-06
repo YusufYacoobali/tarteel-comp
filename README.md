@@ -2,9 +2,9 @@
 
 An offline Expo Mushaf reader for the 847-page Taj Company edition. It opens at the last saved word. The library accepts a page, Surah name or number, Juz, bookmark, or a reference such as `2:255`. Long-press a word to bookmark it or practise its ayah.
 
-Manual memorisation works immediately. On Android, **Listen** follows free recitation or records locally. **Practise with AI** accepts a page, consecutive pages, a Surah, an ayah range, a Juz or two word addresses. Settings offers Lite (33.2 MB on first install) and Full (76.3 MB). Both share the same verified Quran reference and reopen offline. Audio, mistake history and optional WAV recordings stay on the device.
+Manual memorisation works immediately. On Android, **Listen** identifies where recitation begins, keeps that Hifdh sequence and can record locally. **Practise with AI** accepts a page, consecutive pages, a Surah, an ayah range, a Juz or two word addresses. Settings offers Lite (33.2 MB on first install) and Full (76.3 MB). Both share the same verified Quran reference and reopen offline. Audio, mistake history and optional WAV recordings stay on the device.
 
-The Android app and both model integrations are on `main`. [Verification and known recognition limitations](docs/ANDROID-V2.md) · [Phone checklist](docs/ANDROID-ACCEPTANCE.md)
+The Android app and both model integrations are on `main`. [V3 results, limitations and phone test instructions](docs/ANDROID-V3.md) · [Earlier Android verification](docs/ANDROID-V2.md)
 
 ## Run locally
 

@@ -8,7 +8,27 @@ function value(n: number | null | undefined, unit = "", digits = 0) {
 }
 export function DiagnosticReadings({ data: d }: { data: DiagnosticsReport }) {
   const a = d.audio;
+  const address = (w?: import("@tilawa/core").WordRef | null) =>
+    w ? [w.surah, w.ayah, w.word].join(":") : "Unavailable";
   const rows = [
+    ["Hifdh", d.hifdh?.state ?? "acquiring"],
+    [
+      "Anchor / expected / heard",
+      [d.hifdh?.anchor, d.hifdh?.next, d.hifdh?.observed]
+        .map(address)
+        .join(" / "),
+    ],
+    ["Audible onset to first lock", value(d.acquisitionMs, " ms")],
+    ["First lock (audio clock)", value(d.firstLockAudioMs, " ms")],
+    ["ONNX CPU threads", value(d.threads)],
+    [
+      "Confirmed deviations / vowel warnings",
+      (d.deviations ?? 0) + " / " + (d.vowelWarnings ?? 0),
+    ],
+    ...["onnx", "features", "decode", "tracker", "checker"].map((k) => {
+      const stage = d.stageMs?.[k];
+      return [k + " mean", value(stage && stage.total / stage.count, " ms", 2)];
+    }),
     [
       "Selected / loaded tier",
       d.tier + " / " + (d.loadedTier ?? "Unavailable"),
@@ -40,7 +60,13 @@ export function DiagnosticReadings({ data: d }: { data: DiagnosticsReport }) {
         .map((x) => value(x, " ms"))
         .join(" / "),
     ],
-    ["Capture to highlight event", value(d.highlightEventDelayMs, " ms")],
+    ["Evidence to reader commit", value(d.evidenceToRenderCommitMs, " ms")],
+    ["Event to reader commit", value(d.renderCommitMs, " ms")],
+    [
+      "Native dispatch / JS receive age",
+      value(a?.nativeDispatchMs, " ms") + " / " + value(a?.receiveAgeMs, " ms"),
+    ],
+    ["Evidence to app event", value(d.highlightEventDelayMs, " ms")],
     ["Last confirmation delay", value(d.confirmedWarningDelayMs, " ms")],
     [
       "Accepted / processed / missing frames",

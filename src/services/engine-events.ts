@@ -6,6 +6,7 @@ const supported = new Set([
   "omitted_word",
   "added_word",
   "skipped_passage",
+  "short_vowel",
 ]);
 export function translate(
   event: EngineEvent,
@@ -21,16 +22,51 @@ export function translate(
       supported: event.supported.filter((k) => supported.has(k)),
     };
   if (event.type === "position") {
-    const reliable = event.state === "locked" && !event.hold && !event.spanHold;
-    const words = reliable ? mapReference(event.observed[0]?.word) : [];
+    const reliable =
+      event.hifdh?.accepted !== false &&
+      event.state === "locked" &&
+      !event.hold &&
+      !event.spanHold;
+    const words = reliable
+      ? mapReference(event.hifdh?.last ?? event.observed[0]?.word)
+      : [];
+    const candidate = event.observed[0];
+    const hifdh = event.hifdh;
+    const seen = hifdh?.observed;
+    const next = hifdh?.next;
+    const near =
+      !reliable &&
+      hifdh?.state === "reacquiring" &&
+      !hifdh.deviationId &&
+      hifdh.confidence >= 0.35 &&
+      seen &&
+      next &&
+      seen.surah === next.surah &&
+      seen.ayah === next.ayah &&
+      seen.word === next.word;
+    const provisional =
+      !reliable &&
+      !event.hifdh?.anchor &&
+      candidate &&
+      candidate.confidence >= 0.35 &&
+      candidate.per <= 0.18 &&
+      candidate.cost <= 0.18;
     return {
       type: "position",
+      ...(near
+        ? { provisionalWords: mapReference(next) }
+        : provisional
+          ? { provisionalWords: mapReference(candidate.word) }
+          : {}),
       status:
-        event.state === "acquiring"
-          ? "Finding your place"
-          : words.length
-            ? "Following recitation"
-            : "Tracking uncertain",
+        event.hifdh?.state === "confirmed_deviation" ||
+        event.hifdh?.state === "awaiting_correction"
+          ? "Return to the expected passage"
+          : event.state === "acquiring"
+            ? "Finding your place"
+            : words.length
+              ? "Following recitation"
+              : "Tracking uncertain",
       words,
       evidence: event,
     };
@@ -42,7 +78,19 @@ export function translate(
     type: "checker",
     issue: {
       id: event.id + "/" + (event.occurrence ?? 1),
-      kind: event.errorClass as MistakeClass,
+      kind:
+        event.subtype === "passage_deviation" &&
+        event.errorClass !== "skipped_passage"
+          ? "passage_deviation"
+          : (event.errorClass as MistakeClass),
+      ...(event.heardAt && { heardAt: event.heardAt }),
+      ...(event.errorClass === "short_vowel" && {
+        expected: event.expected,
+        observed: event.observed,
+      }),
+      ...(event.evidenceIntervalMs && {
+        evidenceIntervalMs: event.evidenceIntervalMs,
+      }),
       state: event.state,
       words,
       timeMs: event.timeMs,

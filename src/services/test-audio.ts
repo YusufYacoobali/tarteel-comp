@@ -17,6 +17,8 @@ export async function runWav(
   progress: (text: string) => void,
   nextWord = false,
   live?: (data: import("./diagnostics").DiagnosticsReport) => void,
+  threads = 1,
+  inspectVowels = false,
 ) {
   const h = file.open(FileMode.ReadOnly);
   let engine: TilawaEngine | undefined;
@@ -36,6 +38,7 @@ export async function runWav(
       signal,
       (n, stage) => progress(stage + " · " + (n / 1e6).toFixed(1) + " MB"),
       tier,
+      threads,
     );
     d.report.loadedTier = modelManager.info?.tier;
     Object.assign(d.report, modelManager.info);
@@ -53,6 +56,10 @@ export async function runWav(
         }
       },
       nextWord,
+      {
+        onTiming: d.timing,
+        ...(inspectVowels && { onVowelEvidence: d.vowel }),
+      },
     );
     let failure: string | undefined;
     const queue = new AudioPipeline(

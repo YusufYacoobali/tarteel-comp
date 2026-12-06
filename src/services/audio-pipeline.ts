@@ -49,6 +49,15 @@ export class AudioPipeline {
   private pushes = 0;
   private totalMs = 0;
   private peakMs = 0;
+  private firstAudibleMs?: number;
+  private receiveAgeMs?: number;
+  private nativeDispatchMs?: number;
+  private hardwareClock?: boolean;
+  received(ageMs: number, dispatchMs?: number, hardwareClock?: boolean) {
+    this.hardwareClock = hardwareClock;
+    this.receiveAgeMs = ageMs;
+    this.nativeDispatchMs = dispatchMs;
+  }
   private delayMs: number | null = null;
   accepted = 0;
   rate = 0;
@@ -102,6 +111,18 @@ export class AudioPipeline {
       );
       return false;
     }
+    if (this.firstAudibleMs === undefined) {
+      const step = Math.max(1, Math.round(rate / 100));
+      for (let from = 0; from < pcm.length; from += step) {
+        const end = Math.min(from + step, pcm.length);
+        let power = 0;
+        for (let i = from; i < end; i++) power += pcm[i] * pcm[i];
+        if (power / (end - from) > 0.007 ** 2) {
+          this.firstAudibleMs = ((offset + from) * 1000) / rate;
+          break;
+        }
+      }
+    }
     const block = { pcm, rate, capturedAt };
     this.accepted += pcm.length;
     this.peakMs = Math.max(this.peakMs, (frames * 1000) / rate);
@@ -114,6 +135,7 @@ export class AudioPipeline {
       s = [...this.latencies].sort((a, b) => a - b);
     return {
       sampleRate: this.rate,
+      firstAudibleMs: this.firstAudibleMs,
       acceptedFrames: this.accepted,
       processedFrames: this.inference.done,
       recordedFrames: this.recording?.done ?? 0,
@@ -124,6 +146,9 @@ export class AudioPipeline {
       capturedMs: ((this.accepted + this.missing) * 1000) / rate,
       processedMs: (this.inference.done * 1000) / rate,
       processingDelayMs: this.delayMs,
+      receiveAgeMs: this.receiveAgeMs,
+      nativeDispatchMs: this.nativeDispatchMs,
+      hardwareClock: this.hardwareClock,
       averageMs: this.pushes ? this.totalMs / this.pushes : null,
       rtf: this.inference.done
         ? this.totalMs / ((this.inference.done * 1000) / rate)

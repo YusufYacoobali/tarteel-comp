@@ -4,7 +4,12 @@ export interface LoadedModel {
 }
 export type ModelTimings = { initMs: number; warmMs: number };
 export class ModelManager<T extends LoadedModel> {
-  private loaded?: { tier: Tier; model: T; timings: ModelTimings };
+  private loaded?: {
+    tier: Tier;
+    threads: number;
+    model: T;
+    timings: ModelTimings;
+  };
   private busy = false;
   private timer?: ReturnType<typeof setTimeout>;
   private releasing: Promise<void> = Promise.resolve();
@@ -14,16 +19,24 @@ export class ModelManager<T extends LoadedModel> {
       tier: Tier,
       signal: AbortSignal,
       progress: (bytes: number, stage: string) => void,
+      threads: number,
     ) => Promise<{ model: T; timings: ModelTimings }>,
     private idleMs = 120000,
   ) {}
   get info() {
-    return this.loaded && { tier: this.loaded.tier, ...this.loaded.timings };
+    return (
+      this.loaded && {
+        tier: this.loaded.tier,
+        threads: this.loaded.threads,
+        ...this.loaded.timings,
+      }
+    );
   }
   async acquire(
     tier: Tier,
     signal: AbortSignal,
     progress: (bytes: number, stage: string) => void,
+    threads = 1,
   ) {
     if (this.busy)
       throw Error("Finish the active AI session before starting another.");
@@ -31,10 +44,18 @@ export class ModelManager<T extends LoadedModel> {
     clearTimeout(this.timer);
     try {
       await this.releasing;
-      if (this.loaded && this.loaded.tier !== tier) await this.unload();
+      if (
+        this.loaded &&
+        (this.loaded.tier !== tier || this.loaded.threads !== threads)
+      )
+        await this.unload();
       if (signal.aborted) throw Error("Model preparation cancelled.");
       if (!this.loaded)
-        this.loaded = { tier, ...(await this.load(tier, signal, progress)) };
+        this.loaded = {
+          tier,
+          threads,
+          ...(await this.load(tier, signal, progress, threads)),
+        };
       if (signal.aborted) throw Error("Model preparation cancelled.");
       const model = this.loaded.model;
       let released = false;

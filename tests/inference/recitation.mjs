@@ -194,6 +194,17 @@ try {
       assert.ok(displayConfirmed.every((i) => i.evidenceMs <= i.decisionMs));
       if (name.startsWith("clean") || name === "pause")
         assert.equal(displayLast, "36:5:3");
+      if (
+        process.env.TILAWAH_STRICT_ASSERT === "1" &&
+        name === "skipped-passage"
+      ) {
+        assert.ok(
+          displayConfirmed.some(
+            (i) => i.kind === "skipped_passage" && i.address === "36:3:1",
+          ),
+        );
+        assert.equal(displayLast, "36:2:2");
+      }
       console.log(
         JSON.stringify({
           tier,

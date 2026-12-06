@@ -23,6 +23,8 @@ class QuranAudioStreamModule : Module() {
   private var sent = 0L
   private var ended = false
   private var firstMs = 0.0
+  private var firstNanos = 0L
+  private var hardwareClock = false
 
   // Keep the bridge window small. JS stalls accumulate in the native PCM ring.
   private fun dispatch() {
@@ -42,6 +44,8 @@ class QuranAudioStreamModule : Module() {
       pending++
       sendEvent("onPcm", mapOf("pcm16" to android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP),
         "sampleRate" to rateHz, "channels" to 1, "frameOffset" to offset.toDouble(), "streamId" to streamId,
+        "capturedMonoMs" to (firstNanos / 1e6 + offset * 1000.0 / rateHz), "hardwareClock" to hardwareClock,
+        "nativeDispatchMs" to ((System.nanoTime() - firstNanos) / 1e6 - offset * 1000.0 / rateHz),
         "capturedAt" to firstMs + offset * 1000.0 / rateHz))
     }
     if (ended && queued == 0 && pending == 0) {
@@ -62,6 +66,7 @@ class QuranAudioStreamModule : Module() {
     Name("QuranAudioStream")
     Events("onPcm", "onError", "onStopped","onMemoryPressure")
     OnCreate { appContext.reactContext?.applicationContext?.registerComponentCallbacks(memoryCallbacks) }
+    Function("monotonicMs") { System.nanoTime() / 1e6 }
     AsyncFunction("startAsync") { startCapture() }
     AsyncFunction("stopAsync") { stopCapture(true) }
     AsyncFunction("ackAsync") { id: Int -> synchronized(lock) { if (id == streamId) { pending = maxOf(0, pending - 1); dispatch() } } }
@@ -107,6 +112,8 @@ class QuranAudioStreamModule : Module() {
     rateHz = rate
     ring = ShortArray(rate * 6)
     ended = false
+    hardwareClock = false
+    firstNanos = System.nanoTime()
     firstMs = System.currentTimeMillis().toDouble()
     running = true
     worker = Thread({
@@ -126,6 +133,15 @@ class QuranAudioStreamModule : Module() {
           if (routeId != null && route != null && route != routeId) error("Microphone route changed. Restart listening to use the new input.")
           if (route != null) routeId = route
           synchronized(lock) {
+            if (captured == 0L) {
+              val stamp = android.media.AudioTimestamp()
+              if (audio.getTimestamp(stamp, android.media.AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS && stamp.nanoTime > 0) {
+                val origin = stamp.nanoTime - stamp.framePosition * 1000000000L / rateHz
+                firstMs += (origin - firstNanos) / 1e6
+                firstNanos = origin
+                hardwareClock = true
+              }
+            }
             val start = captured
             captured += count
             check(queued + count <= ring.size) { "Microphone buffer filled during a scheduling delay. The session was interrupted." }

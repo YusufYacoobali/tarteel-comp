@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { PositionEvent } from "@tilawa/core";
+import { Diagnostics } from "../src/services/diagnostics";
 import { AudioPipeline } from "../src/services/audio-pipeline";
 import { ModelManager } from "../src/services/model-manager";
-import { translate } from "../src/services/engine-events";
+import { translate, updateIssue } from "../src/services/engine-events";
 import {
   emptyMemory,
   hintWords,
@@ -16,11 +17,7 @@ import {
   sdkBoundary,
   pageRange,
 } from "../src/services/quran-repository";
-import {
-  asDeclared,
-  splitSurahs,
-  segmentEvent,
-} from "../src/services/practice";
+import { asDeclared, splitSurahs } from "../src/services/practice";
 import { preferences } from "../src/services/storage";
 import { openWav } from "../src/services/wav-reader";
 import type { Issue } from "../src/services/recitation-engine";
@@ -203,7 +200,7 @@ test("WAV parser rejects a truncated chunk", async () => {
   await assert.rejects(openWav(input), /Truncated/);
 });
 
-test("segmented Surahs retain exact endpoints, audio offsets and independent occurrences", () => {
+test("Surah pauses preserve the selected word endpoints", () => {
   const range = { first: displayWord("1:7:2"), last: displayWord("3:2:2") };
   const parts = splitSurahs(range);
   assert.equal(parts.length, 3);
@@ -211,23 +208,92 @@ test("segmented Surahs retain exact endpoints, audio offsets and independent occ
   assert.deepEqual(asDeclared(parts[1])?.from, { surah: 2, ayah: 1, word: 1 });
   assert.equal(asDeclared(parts[1])?.to.ayah, 286);
   assert.equal(parts[2].last, range.last);
-  const e = segmentEvent(pos(3), 1, 12500);
-  assert.ok(e.type === "position" && e.evidence.timeMs === 12700);
-  const i = segmentEvent(
-    {
-      type: "checker",
-      issue: {
-        id: "x/1",
-        words: [1],
-        timeMs: 700,
-        kind: "omitted_word",
-        state: "confirmed",
-      },
-    },
-    1,
-    12500,
+});
+
+test("strict estimates cannot reveal the other Surah or replace expected guidance", () => {
+  const hifdh = {
+    state: "awaiting_correction" as const,
+    anchor: word(1),
+    last: word(2),
+    next: word(3),
+    observed: { surah: 3, ayah: 3, word: 1 },
+    confidence: 0.95,
+    accepted: false,
+    occurrence: 1,
+  };
+  const ev = pos(4, { hifdh });
+  assert.ok(ev?.type === "position");
+  assert.deepEqual(ev.words, []);
+  assert.equal(ev.status, "Return to the expected passage");
+  const memory = emptyMemory();
+  assert.equal(remember(memory, ev), memory);
+});
+
+test("a corrected vowel keeps the first audio timestamp and occurrence", () => {
+  const base = {
+    type: "checker" as const,
+    v: 1 as const,
+    timeMs: 1600,
+    errorClass: "short_vowel" as const,
+    state: "confirmed" as const,
+    id: "vowel-2",
+    occurrence: 2,
+    location: word(2),
+    expected: "i",
+    observed: "a",
+    confidence: 0.9,
+  };
+  const first = translate(base, true),
+    correction = translate({ ...base, state: "resolved", timeMs: 2200 }, true);
+  assert.ok(first?.type === "checker" && correction?.type === "checker");
+  assert.equal(first.issue.kind, "short_vowel");
+  assert.equal(first.issue.id, "vowel-2/2");
+  assert.deepEqual([first.issue.expected, first.issue.observed], ["i", "a"]);
+  assert.equal(updateIssue(first.issue, correction.issue).timeMs, 1600);
+});
+
+test("acquisition uses first audible samples and commit timing requires the visible word", async () => {
+  const pipeline = new AudioPipeline(
+    async () => {},
+    () => {},
   );
-  assert.ok(
-    i.type === "checker" && i.issue.timeMs === 13200 && i.issue.id === "1/x/1",
-  );
+  pipeline.accept(new Float32Array(1600), 16000, 0);
+  const speech = new Float32Array(1600);
+  speech.fill(0.2, 160);
+  pipeline.accept(speech, 16000, 1600);
+  await pipeline.drain();
+  assert.equal(pipeline.stats().firstAudibleMs, 110);
+  const d = new Diagnostics("lite");
+  const locked = pos(1, { timeMs: 550 });
+  assert.ok(locked?.type === "position");
+  d.event(locked, undefined, () => performance.now() - 10);
+  assert.equal(d.snapshot(pipeline.stats()).acquisitionMs, 440);
+  d.committed(-1);
+  assert.equal(d.report.renderCommitMs, undefined);
+  d.committed(locked.words[0]);
+  assert.ok((d.report.evidenceToRenderCommitMs ?? 0) >= 10);
+});
+
+test("only the immediate local hypothesis can preview a word while awaiting new ayah evidence", () => {
+  const hifdh = {
+    state: "reacquiring" as const,
+    anchor: word(1),
+    last: word(2),
+    next: word(3),
+    observed: word(3),
+    confidence: 0.8,
+    accepted: false,
+    occurrence: 1,
+  };
+  const preview = pos(3, { hifdh });
+  assert.ok(preview?.type === "position");
+  assert.deepEqual(preview.provisionalWords, mapReference(word(3)));
+  assert.deepEqual(preview.words, []);
+  const m = emptyMemory();
+  assert.equal(remember(m, preview), m);
+  const foreign = pos(3, {
+    hifdh: { ...hifdh, observed: { surah: 3, ayah: 1, word: 1 } },
+  });
+  assert.ok(foreign?.type === "position");
+  assert.equal(foreign.provisionalWords, undefined);
 });

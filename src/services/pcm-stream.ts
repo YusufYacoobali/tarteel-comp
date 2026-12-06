@@ -8,6 +8,9 @@ type Packet = {
   samples?: number[];
   pcm16?: string;
   capturedAt?: number;
+  nativeDispatchMs?: number;
+  capturedMonoMs?: number;
+  hardwareClock?: boolean;
 };
 type Stopped = { streamId: number; frames: number; reason: string };
 type Events = {
@@ -16,6 +19,7 @@ type Events = {
   onStopped: (p: Stopped) => void;
 };
 export interface Stream {
+  monotonicMs?(): number;
   addListener<K extends keyof Events>(
     name: K,
     callback: Events[K],
@@ -30,7 +34,7 @@ export async function connectCapture(
   interrupted: (message: string) => void,
   record?: Consume,
   shared?: AudioPipeline,
-  clock?: (offsetMs: number, wall: number) => void,
+  clock?: (offsetMs: number, wall: number, monotonic?: number) => void,
 ) {
   let id: number | undefined,
     failure: Error | undefined,
@@ -39,6 +43,12 @@ export async function connectCapture(
     stopResult: Promise<void> | undefined;
   const pipeline = shared ?? new AudioPipeline(consume, interrupted, record);
   const base = pipeline.accepted;
+  const begin = performance.now();
+  const nativeNow = native.monotonicMs?.();
+  const clockOffset =
+    nativeNow === undefined
+      ? undefined
+      : (begin + performance.now()) / 2 - nativeNow;
   let notifyStopped!: (v: Stopped) => void;
   const stopped = new Promise<Stopped>((r) => {
     notifyStopped = r;
@@ -47,6 +57,18 @@ export async function connectCapture(
     native.addListener("onPcm", (p) => {
       if (id !== undefined && p.streamId !== id) return;
       id = p.streamId;
+      const capture =
+        clockOffset !== undefined && p.capturedMonoMs !== undefined
+          ? clockOffset + p.capturedMonoMs
+          : undefined;
+      if (p.capturedAt !== undefined)
+        pipeline.received(
+          capture === undefined
+            ? Date.now() - p.capturedAt
+            : performance.now() - capture,
+          p.nativeDispatchMs,
+          p.hardwareClock,
+        );
       try {
         if (p.channels !== 1) throw Error("Expected a mono microphone.");
         let pcm: Float32Array;
@@ -63,7 +85,7 @@ export async function connectCapture(
             pcm[i] = v.getInt16(i * 2, true) / 32768;
         } else pcm = Float32Array.from(p.samples ?? []);
         if (p.frameOffset === 0 && p.capturedAt !== undefined)
-          clock?.((base * 1000) / p.sampleRate, p.capturedAt);
+          clock?.((base * 1000) / p.sampleRate, p.capturedAt, capture);
         pipeline.accept(pcm, p.sampleRate, base + p.frameOffset, p.capturedAt);
       } catch (e) {
         failure = Error(String(e));

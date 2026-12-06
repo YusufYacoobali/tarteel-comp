@@ -40,7 +40,7 @@ export async function startCapture(
   interrupted: (message: string) => void,
   record?: (pcm: Float32Array, rate: number) => Promise<void>,
   shared?: import("./audio-pipeline").AudioPipeline,
-  clock?: (offsetMs: number, wall: number) => void,
+  clock?: (offsetMs: number, wall: number, monotonic?: number) => void,
 ) {
   return connectCapture(
     requireNativeModule<Stream>("QuranAudioStream"),

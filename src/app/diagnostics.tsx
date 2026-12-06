@@ -24,7 +24,9 @@ export default function DiagnosticsScreen() {
     [tier, setTier] = useState<Tier>(state.tier),
     [declared, setDeclared] = useState(true),
     [paced, setPaced] = useState(false),
-    [nextWord, setNextWord] = useState(false);
+    [nextWord, setNextWord] = useState(false),
+    [threads, setThreads] = useState(1),
+    [inspectVowels, setInspectVowels] = useState(false);
   const [from, setFrom] = useState("1:1:1"),
     [to, setTo] = useState("1:7:9"),
     [message, setMessage] = useState(""),
@@ -75,6 +77,8 @@ export default function DiagnosticsScreen() {
           setMessage,
           nextWord,
           setLiveReport,
+          threads,
+          inspectVowels,
         );
         setResults((old) => [...old, result]);
         if (result.interrupted) {
@@ -188,8 +192,26 @@ export default function DiagnosticsScreen() {
             </Action>
           ))}
         </View>
+        <Label>CPU threads for file comparison</Label>
+        <View style={shared.row}>
+          {[1, 2, 4].map((n) => (
+            <Action
+              key={n}
+              disabled={busy}
+              secondary={threads !== n}
+              onPress={() => setThreads(n)}
+            >
+              {String(n)}
+            </Action>
+          ))}
+        </View>
         {(
           [
+            [
+              "Include experimental vowel evidence in export",
+              inspectVowels,
+              setInspectVowels,
+            ],
             ["Declared memorisation", declared, setDeclared],
             ["Real-time pacing", paced, setPaced],
             ["Test next-word confirmation", nextWord, setNextWord],

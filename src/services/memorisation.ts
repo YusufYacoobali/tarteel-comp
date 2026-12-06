@@ -37,7 +37,12 @@ export function remember(s: Memory, event: RecitationEvent): Memory {
     issues.set(event.issue.id, event.issue);
     return { ...s, issues };
   }
-  if (event.type !== "position" || !event.words.length) return s;
+  if (
+    event.type !== "position" ||
+    event.evidence.hifdh?.accepted === false ||
+    !event.words.length
+  )
+    return s;
   let parts = s.parts;
   const ids = event.words.filter((id) => {
     const w = locate(id)!;
