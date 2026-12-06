@@ -18,7 +18,7 @@ The API 31 emulator's x86_64 standalone test APK compiled with the updated Kotli
 
 The SDK registry, upstream release manifests and downloaded bytes agreed. The Node filesystem adapter exercised first install, offline reopening, switching, a same-size corrupted model, low disk space, cancellation, redownload, active-model deletion protection and shared-reference retention. The same adapter round-tripped recorded PCM and repaired a journaled partial WAV. The release archive rebuilt from the SDK commit and matched the app's checksum. [Model sources](../src/services/model-registry.ts) · [Lite manifest](https://github.com/yazinsai/tilawa/releases/download/models-v2/tilawa-v2-lite-c16-l128-int8-1.manifest.json) · [Full manifest](https://github.com/yazinsai/tilawa/releases/download/models-v2/tilawa-v2-full-c16-l128-int8-1.manifest.json)
 
-The fork accepts an inclusive ordered pair of WordRefs in addition to its existing single-Surah ayah API. It supplies both bounds to the existing tracker and checker. The research source, synchronization pin, generated SDK, report validators and parity fixtures were updated together. Explicit word range tests check invalid indices, ordering, partial ayahs and cross-Surah starts. Ordinary sessions disable retained acoustic evidence.
+The fork accepts an inclusive ordered pair of WordRefs in addition to its existing single-Surah ayah API. It supplies both bounds to the existing tracker and checker. The research source, synchronization pin, generated SDK, report validators and parity fixtures were updated together. Explicit word range tests check invalid indices, ordering, partial ayahs and cross-Surah starts. Across SDK test runs all 287 tests passed. A contended full run passed 283 and timed out on four cases across three files. Rerunning the parity and runtime suites with a longer wall-clock timeout passed all eight tests, and the isolated local-tracking suite passed all 12, including the relative processing-time guard. Ordinary sessions disable retained acoustic evidence.
 
 ## Recognition results
 
@@ -54,6 +54,12 @@ The 30-minute tests start at Al-Fatihah 1:1. A separate 10-minute test starts at
 | Full | 30 min | 28,800,000 | 2:60:13 | 1,687.7 s | 0.94 | 564 / 568 / 587 MiB |
 
 Full exceeded real time in the contended 10-minute run. Lite's 30-minute RSS grew by 120 MiB from the first sample while its used JS heap fell from 246 to 133 MiB. Its final 30-minute RSS was lower than the first sample in the separate 10-minute run. Six-second native and eight-second application buffers bound capture, but this throughput experiment does not measure a phone's queue, startup, heat, battery or screen latency. [Minute-by-minute evidence](verification/v2/)
+
+### 55-minute declared practice
+
+Lite processed the first 55 minutes of the same recording as a single declared cross-Surah session. Production event translation, the memorisation reducer and the bounded application queue handled all 52,800,000 input frames. After the final flush the queue was empty with zero missing frames. Reliable observations visited each printed page from 1 through 19 in order, ending at 2:100:6. The checker produced zero outstanding confirmed issues, three resolved occurrences and eighteen uncertain occurrences. Uncertain occurrences make no contribution to the mistake count.
+
+Elapsed time was 1,984.4 seconds (wall RTF 0.60). Mean inference time for a 100 ms input block was 58.9 ms. The final window's p95 was 141.7 ms. The unpaced driver awaited each block before supplying the next, which accounts for the 100 ms peak queue. RSS at minutes 1, 10, 20, 30, 40, 50 and finish was 527, 464, 576, 599, 610, 618 and 618 MiB. The test recorded view-model page changes. The browser gesture regression separately checked painted page visibility. Recording-to-disk was disabled for this input. [55-minute data and final frame counters](verification/v2/husary-55-declared-lite.jsonl)
 
 ## Memory, tracking and session reuse
 
