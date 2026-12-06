@@ -6,7 +6,7 @@ The app ships the on-device SDK as a checksum-locked npm archive. Lite and Full 
 
 ## Test on your phone
 
-Install the ARM64 APK from this repository's Android V3 test release. It uses the Expo Android development signing certificate for sideloading. [Download APK](https://github.com/YusufYacoobali/tarteel-comp/releases/download/v3-strict-hifdh-android.1/Tilawah-V3-arm64.apk) Android also supports installing over a compatible signed build with `adb install -r Tilawah-V3-arm64.apk`. If Android reports a signing mismatch, build the same sources with your existing signing key to retain your app data.
+Install the ARM64 APK from this repository's Android V3 test release. It uses the Expo Android development signing certificate for sideloading. [Download APK](https://raw.githubusercontent.com/YusufYacoobali/tarteel-comp/v3-strict-hifdh-android.1/releases/Tilawah-V3-arm64.apk) Android also supports installing over a compatible signed build with `adb install -r Tilawah-V3-arm64.apk`. If Android reports a signing mismatch, build the same sources with your existing signing key to retain your app data.
 
 1. In **Settings**, install Lite and Full and select Lite. Open **Developer diagnostics** and enable microphone resource measurements. Return to the reader and press **Listen**. Recite a distinctive passage on the open page. Finish the session, open a different page and start a new session reciting that same passage. Check the acquired anchor in each report.
 2. Recite Al-Baqarah 2:4–5, deliberately continue with Aal-Imran 3:3–4 and return to Al-Baqarah 2:6–7. Inspect the expected word, warning and correction. In concealed practice, verify the unrelated text stays concealed. Repeat with a distant passage inside Al-Baqarah.
