@@ -97,6 +97,7 @@ export default function Reader() {
     [nextMode, setNextMode] = useState<Mode>("free"),
     [cached, setCached] = useState(false);
   const lastReliable = useRef(0);
+  const permissionRequest = useRef<AbortController | null>(null);
   const active = useRef<Practice | null>(null),
     live = useRef(true),
     focused = useRef(true),
@@ -162,6 +163,7 @@ export default function Reader() {
     });
     return () => {
       live.current = false;
+      permissionRequest.current?.abort();
       sub.remove();
       void stop(false);
     };
@@ -171,6 +173,7 @@ export default function Reader() {
       focused.current = true;
       return () => {
         focused.current = false;
+        permissionRequest.current?.abort();
         void stop(false);
       };
     }, [stop]),
@@ -253,8 +256,25 @@ export default function Reader() {
     [update],
   );
   async function start(chosen: Mode, p: Passage) {
-    if (active.current) return;
+    if (active.current || permissionRequest.current) return;
     setError("");
+    if (chosen !== "manual") {
+      // Android briefly backgrounds the reader while its permission dialog is open.
+      const request = new AbortController();
+      permissionRequest.current = request;
+      try {
+        const { checkMicrophone } = await import("@/services/audio-capture");
+        if (request.signal.aborted) return;
+        await checkMicrophone(request.signal);
+        if (request.signal.aborted || !live.current || !focused.current) return;
+      } catch (e) {
+        if (!request.signal.aborted && live.current && focused.current)
+          setError(e instanceof Error ? e.message : String(e));
+        return;
+      } finally {
+        permissionRequest.current = null;
+      }
+    }
     setPanel(null);
     setMode(chosen);
     setReady(false);
@@ -585,6 +605,7 @@ export default function Reader() {
       <Sheet
         open={panel !== null}
         close={() => {
+          permissionRequest.current?.abort();
           setPanel(null);
           setError("");
         }}

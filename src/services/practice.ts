@@ -94,12 +94,11 @@ export class Practice {
       this.began = true;
       return;
     }
-    const { checkMicrophone, startCapture } = await import("./audio-capture");
+    const { startCapture } = await import("./audio-capture");
     const signal = this.controller.signal;
     const check = () => {
       if (signal.aborted) throw Error("Session cancelled.");
     };
-    await checkMicrophone();
     check();
     if (this.mode !== "recording") {
       const passage =
