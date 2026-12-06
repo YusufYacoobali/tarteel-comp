@@ -58,6 +58,13 @@ export function translate(
         : provisional
           ? { provisionalWords: mapReference(candidate.word) }
           : {}),
+      ...(reliable &&
+        hifdh?.verifiedWords?.length && {
+          acquired: hifdh.verifiedWords.map((source) => ({
+            source,
+            words: mapReference(source),
+          })),
+        }),
       status:
         event.hifdh?.state === "confirmed_deviation" ||
         event.hifdh?.state === "awaiting_correction"
@@ -87,13 +94,16 @@ export function translate(
       ...(event.errorClass === "short_vowel" && {
         expected: event.expected,
         observed: event.observed,
+        vowelSite: event.vowelSite,
+        decisionMargin: event.decisionMargin,
       }),
       ...(event.evidenceIntervalMs && {
         evidenceIntervalMs: event.evidenceIntervalMs,
       }),
       state: event.state,
       words,
-      timeMs: event.timeMs,
+      timeMs: event.evidenceIntervalMs?.[0] ?? event.timeMs,
+      ...(event.evidenceIntervalMs && { decisionMs: event.timeMs }),
     },
   };
 }
@@ -103,6 +113,6 @@ export function updateIssue(previous: Issue | undefined, next: Issue): Issue {
   return {
     ...next,
     timeMs: previous?.timeMs ?? next.timeMs,
-    decisionMs: next.timeMs,
+    decisionMs: next.decisionMs ?? next.timeMs,
   };
 }

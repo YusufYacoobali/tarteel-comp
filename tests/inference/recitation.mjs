@@ -158,6 +158,8 @@ try {
           e.location.ayah,
           e.location.word,
           e.timeMs,
+          e.observed ?? null,
+          e.id,
         ]);
     });
     let length = 0;

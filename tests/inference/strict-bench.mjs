@@ -54,7 +54,8 @@ try {
       costs = [],
       delivery = [],
       warnings = [],
-      spans = [];
+      spans = [],
+      audibleStarts = [];
     s.subscribe((e) => {
       if (e.type === "checker")
         warnings.push({
@@ -93,6 +94,16 @@ try {
       );
       const { samples, sampleRate } = await readWav(path);
       spans.push([segment++, fed]);
+      let onsetFrame = 0;
+      for (; onsetFrame + 160 <= samples.length; onsetFrame += 160) {
+        const window = samples.subarray(onsetFrame, onsetFrame + 160);
+        if (
+          window.reduce((sum, x) => sum + x * x, 0) / window.length >
+          0.007 ** 2
+        )
+          break;
+      }
+      audibleStarts.push(fed + (onsetFrame * 1000) / sampleRate);
       for (let pos = 0; pos < samples.length; pos += sampleRate / 10) {
         const block = samples.subarray(pos, pos + sampleRate / 10);
         if (
@@ -116,6 +127,7 @@ try {
         threads,
         hashes,
         spans,
+        audibleStarts,
         onset,
         first,
         stages: Object.fromEntries(

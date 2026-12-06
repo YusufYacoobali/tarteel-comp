@@ -41,6 +41,7 @@ import type {
   Issue,
   RecitationEvent,
 } from "@/services/recitation-engine";
+import { issueLabel } from "@/services/recitation-engine";
 import { Practice, asDeclared } from "@/services/practice";
 import {
   emptyMemory,
@@ -556,6 +557,18 @@ export default function Reader() {
   }
   const practice = mode === "manual" || mode === "memorization";
   const loc = locate(selected);
+  const repeatWord = [...memory.issues.values()].findLast(
+    (i) =>
+      i.kind === "short_vowel" &&
+      i.state === "suspected" &&
+      i.words.some((w) => current.includes(w)),
+  );
+  const selectedVowels = [...memory.issues.values()].filter(
+    (i) =>
+      i.kind === "short_vowel" &&
+      i.words.includes(selected) &&
+      (i.state === "confirmed" || i.state === "suspected"),
+  );
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: colors.background }}
@@ -663,7 +676,9 @@ export default function Reader() {
               >
                 {delay && status !== "Finishing recitation…"
                   ? "Processing queued audio…"
-                  : status}
+                  : repeatWord
+                    ? "Repeat this word to check its vowel"
+                    : status}
                 {guidance && !delay && status !== "Finishing recitation…"
                   ? " · Expected " + guidance
                   : ""}
@@ -1028,6 +1043,13 @@ export default function Reader() {
               {surahs[Number(loc.verse.split(":")[0]) - 1].name} · {loc.verse} ·
               Word {loc.position}
             </Label>
+            {selectedVowels.map((issue) => (
+              <Label key={issue.id} accessibilityLiveRegion="polite">
+                {issue.state === "confirmed"
+                  ? issueLabel(issue)
+                  : "Repeat this word to check its vowel"}
+              </Label>
+            ))}
             <Row
               title={
                 state.bookmarks.includes(selected)

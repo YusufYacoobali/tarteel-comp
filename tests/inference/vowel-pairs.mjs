@@ -46,7 +46,11 @@ try {
       const wi = idx.words.findIndex(
         (w) => w.surah === surah && w.ayah === ayah && w.word === word,
       );
+      const rejected = {};
       const scores = assessHarakah({
+        reject: (site, reason) => {
+          rejected[site] = reason;
+        },
         word: { surah, ayah, word },
         connected: pair.target.form,
         legal: idx.wordForms[wi],
@@ -61,7 +65,11 @@ try {
       const siteOp = align(actual.form, decoded).find(
         (op) => "refAt" in op && op.refAt === pair.site,
       );
-      const spike = siteOp && "obsAt" in siteOp ? phones[siteOp.obsAt] : null;
+      const hasSpokenVowel = control ? pair.expected : pair.nominal;
+      const spike =
+        hasSpokenVowel && siteOp && "obsAt" in siteOp
+          ? phones[siteOp.obsAt]
+          : null;
       const site = spike && {
         greedy: spike.p,
         frame: spike.start,
@@ -119,6 +127,30 @@ try {
           sha256: spec.sha256[key],
           greedy: phones.map((x) => x.p).join(""),
           assessment: assessment ?? null,
+          rejected: rejected[pair.site] ?? null,
+          previousGates: (() => {
+            const f = pair.target.form,
+              k = pair.site,
+              next = k + pair.expected.length;
+            const alignment = align(f, phones.map((p) => p.p).join(""));
+            const at = (n) =>
+              alignment.find((o) => o.op === "match" && o.refAt === n)?.obsAt;
+            if (f[k - 1] === f[next]) return ["identical consonant flanks"];
+            const a = at(k - 1),
+              b = at(next);
+            if (a === undefined || b === undefined || b <= a || b - a > 2)
+              return ["consonant alignment"];
+            const gates = [];
+            if (Math.min(phones[a].conf, phones[b].conf) < 0.7)
+              gates.push("weak greedy flank");
+            if (phones[b].end + 1 - phones[a].start > 24)
+              gates.push("window exceeds 24 frames");
+            if (assessment)
+              gates.push(
+                ...(assessment.reasons ?? []).filter((g) => !gates.includes(g)),
+              );
+            return gates;
+          })(),
           site,
           evidence,
         }),

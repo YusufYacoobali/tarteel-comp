@@ -297,3 +297,62 @@ test("only the immediate local hypothesis can preview a word while awaiting new 
   assert.ok(foreign?.type === "position");
   assert.equal(foreign.provisionalWords, undefined);
 });
+
+test("acquisition reveals individually verified words and leaves an opening gap concealed", () => {
+  const hifdh: NonNullable<PositionEvent["hifdh"]> = {
+    state: "following",
+    anchor: word(1),
+    last: word(4),
+    next: word(5),
+    observed: word(4),
+    confidence: 0.95,
+    accepted: true,
+    occurrence: 1,
+    verifiedWords: [word(1), word(3)],
+  };
+  const event = pos(4, { hifdh });
+  const memory = remember(emptyMemory(), event);
+  for (const n of [1, 3, 4])
+    assert.ok(visible(memory, displayWord("2:2:" + n)));
+  assert.ok(!visible(memory, displayWord("2:2:2")));
+  assert.equal(
+    remember(memory, pos(5, { hifdh: { ...hifdh, accepted: false } })),
+    memory,
+  );
+});
+
+test("two short vowels in one word preserve their separate playback times and correction states", () => {
+  let memory = emptyMemory();
+  for (const [site, state] of [
+    [1, "confirmed"],
+    [4, "confirmed"],
+    [1, "resolved"],
+  ] as const) {
+    const e = translate(
+      {
+        type: "checker",
+        v: 1,
+        id: "harakah-" + site,
+        errorClass: "short_vowel",
+        state,
+        occurrence: 1,
+        vowelSite: site,
+        location: word(2),
+        expected: "u",
+        observed: "i",
+        confidence: 0.91,
+        timeMs: 2100,
+        evidenceIntervalMs: [400 + site * 100, 650 + site * 100],
+      },
+      false,
+    );
+    assert.ok(e?.type === "checker");
+    assert.equal(e.issue.decisionMs, 2100);
+    assert.equal(e.issue.timeMs, 400 + site * 100);
+    memory = remember(memory, e);
+  }
+  assert.deepEqual(
+    [...memory.issues.values()].map((i) => i.state),
+    ["resolved", "confirmed"],
+  );
+});

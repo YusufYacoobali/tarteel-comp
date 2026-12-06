@@ -4,7 +4,7 @@ An offline Expo Mushaf reader for the 847-page Taj Company edition. It opens at 
 
 Manual memorisation works immediately. On Android, **Listen** identifies where recitation begins, keeps that Hifdh sequence and can record locally. **Practise with AI** accepts a page, consecutive pages, a Surah, an ayah range, a Juz or two word addresses. Settings offers Lite (33.2 MB on first install) and Full (76.3 MB). Both share the same verified Quran reference and reopen offline. Audio, mistake history and optional WAV recordings stay on the device.
 
-The Android app and both model integrations are on `main`. [V3 results, limitations and phone test instructions](docs/ANDROID-V3.md) · [Earlier Android verification](docs/ANDROID-V2.md)
+The Android app and both model integrations are on `main`. V4 checks internal short vowels whenever you press **Listen** or start concealed practice. A word can be marked for a repeat or a confirmed substitution. Coverage varies by word and model. [Download the Android test APK](releases/Tilawah-V4-arm64.apk) · [V4 results and phone test instructions](docs/ANDROID-V4.md) · [V3 baseline](docs/ANDROID-V3.md)
 
 ## Run locally
 

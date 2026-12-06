@@ -16,6 +16,8 @@ export type Issue = {
   /** First checker evidence on the captured audio timeline. */
   timeMs: number;
   decisionMs?: number;
+  vowelSite?: number;
+  decisionMargin?: number;
   expected?: string;
   observed?: string;
   heardAt?: import("@tilawa/core").WordRef;
@@ -33,6 +35,7 @@ export type RecitationEvent =
       type: "position";
       status: Tracking;
       provisionalWords?: number[];
+      acquired?: { source: import("@tilawa/core").WordRef; words: number[] }[];
       words: number[];
       evidence: import("@tilawa/core").PositionEvent;
     }
@@ -77,9 +80,9 @@ export type PracticeSession = {
 };
 
 const vowelNames: Record<string, string> = {
-  a: "Fatha",
-  i: "Kasra",
-  u: "Damma",
+  a: "Fatha (◌َ)",
+  i: "Kasra (◌ِ)",
+  u: "Damma (◌ُ)",
   "": "no short vowel",
 };
 export function issueLabel(issue: Issue) {

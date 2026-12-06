@@ -146,6 +146,12 @@ export default function Summary() {
   const s = session,
     confirmed = s.issues.filter((i) => i.state === "confirmed"),
     corrected = s.issues.filter((i) => i.state === "resolved");
+  const furthest = s.ranges.reduce(
+    (last, range) => Math.max(last, range.last),
+    0,
+  );
+  const incomplete =
+    s.mode === "memorization" && furthest > 0 && furthest < s.passage.last;
   let uri: string | undefined;
   if (s.recording) {
     try {
@@ -215,6 +221,12 @@ export default function Summary() {
             {" · "}
             {s.hints.length} {s.hints.length === 1 ? "hint" : "hints"}
           </Label>
+          {incomplete && (
+            <Label muted>
+              Recognition reached {locate(furthest)?.key} of the selected
+              passage, ending at {locate(s.passage.last)?.key}.
+            </Label>
+          )}
           {!!corrected.length && (
             <Label>
               {corrected.length}{" "}

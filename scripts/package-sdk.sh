@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-revision=235b603e2a4698a5fcb096ae21db4af33e257e83
+revision=f430fb50c9ef56b391373686b04524c40c7c7f24
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git -C "$work" init --quiet

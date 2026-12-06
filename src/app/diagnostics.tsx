@@ -208,7 +208,7 @@ export default function DiagnosticsScreen() {
         {(
           [
             [
-              "Include experimental vowel evidence in export",
+              "Include detailed vowel evidence in export",
               inspectVowels,
               setInspectVowels,
             ],

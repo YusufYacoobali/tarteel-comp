@@ -44,21 +44,29 @@ export function remember(s: Memory, event: RecitationEvent): Memory {
   )
     return s;
   let parts = s.parts;
-  const ids = event.words.filter((id) => {
-    const w = locate(id)!;
-    const mapping = verses[w.verse][3];
-    if (!mapping) return true;
-    const required = mapping.flatMap((positions, i) =>
-      positions.includes(w.position) ? [i + 1] : [],
-    );
-    if (required.length < 2) return true;
-    const key = w.verse + ":" + event.evidence.observed[0].word.word;
-    if (!parts.has(key)) {
-      parts = new Set(parts);
-      parts.add(key);
-    }
-    return required.every((n) => parts.has(w.verse + ":" + n));
-  });
+  const observed = event.evidence.observed[0]?.word;
+  const groups = [
+    ...(event.acquired ?? []),
+    { source: observed, words: event.words },
+  ];
+  const ids = groups.flatMap((group) =>
+    group.words.filter((id) => {
+      const w = locate(id)!;
+      const mapping = verses[w.verse][3];
+      if (!mapping) return true;
+      const required = mapping.flatMap((positions, i) =>
+        positions.includes(w.position) ? [i + 1] : [],
+      );
+      if (required.length < 2) return true;
+      if (!group.source) return false;
+      const key = w.verse + ":" + group.source.word;
+      if (!parts.has(key)) {
+        parts = new Set(parts);
+        parts.add(key);
+      }
+      return required.every((n) => parts.has(w.verse + ":" + n));
+    }),
+  );
   const heard = add(s.heard, ids);
   return heard === s.heard && parts === s.parts ? s : { ...s, heard, parts };
 }

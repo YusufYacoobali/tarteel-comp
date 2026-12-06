@@ -121,7 +121,8 @@ try {
     queue = 0,
     peakQueue = 0,
     first = null;
-  const readerFirst = new Map();
+  const readerFirst = new Map(),
+    acquired = new Map();
   let reader, quran, page;
   if (process.env.TILAWAH_UI_TIMING === "1") {
     const app = createRequire(import.meta.url);
@@ -132,6 +133,11 @@ try {
   }
   const s = engine.startFreeRecitation({
     hint: { surah: 2, ayah: 4, word: 1 },
+    ...(process.argv.includes("--stage-detail") && {
+      onTiming({ stage, ms }) {
+        (timings["sdk." + stage] ??= []).push(ms);
+      },
+    }),
   });
   s.subscribe((e) => {
     if (reader && e.type === "position") {
@@ -159,6 +165,10 @@ try {
       e.hifdh?.accepted === false
     )
       return;
+    for (const ref of e.hifdh?.verifiedWords ?? []) {
+      const name = [ref.surah, ref.ayah, ref.word].join(":");
+      if (!acquired.has(name)) acquired.set(name, fed);
+    }
     const w = e.observed[0]?.word;
     if (!w) return;
     const word = [w.surah, w.ayah, w.word].join(":");
@@ -192,6 +202,7 @@ try {
       threads: +jobs,
       words,
       positions,
+      acquired: [...acquired].map(([word, available]) => ({ word, available })),
       ...(reader && {
         visibleReaderEvents: [...readerFirst.values()],
         visibleReaderOnsetMs: summary(

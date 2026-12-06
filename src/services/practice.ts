@@ -126,19 +126,24 @@ export class Practice {
       this.issues.set(issue.id, issue);
       this.diagnostics.confirmed(issue);
     }
-    if (e.type === "position" && e.words.length) {
-      const first = e.words[0],
-        last = e.words[e.words.length - 1],
-        prev = this.ranges[this.ranges.length - 1];
-      if (
-        !prev ||
-        first < prev.first ||
-        (first > prev.last + 1 &&
-          !(first === prev.last + 2 && locate(first - 1)?.marker))
-      )
-        this.ranges.push({ first, last });
-      else prev.last = Math.max(last, prev.last);
-    }
+    if (e.type === "position" && e.words.length)
+      for (const words of [
+        ...(e.acquired ?? []).map((g) => g.words),
+        e.words,
+      ]) {
+        if (!words.length) continue;
+        const first = words[0],
+          last = words[words.length - 1],
+          prev = this.ranges[this.ranges.length - 1];
+        if (
+          !prev ||
+          first < prev.first ||
+          (first > prev.last + 1 &&
+            !(first === prev.last + 2 && locate(first - 1)?.marker))
+        )
+          this.ranges.push({ first, last });
+        else prev.last = Math.max(last, prev.last);
+      }
     this.events(e);
   };
   start(saveAudio: boolean, progress: (n: number, label: string) => void) {
