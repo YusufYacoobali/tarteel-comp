@@ -180,6 +180,7 @@ export class Practice {
       });
       check();
       this.engine.start(passage, this.receive, false, {
+        audioBacklogMs: () => this.pipeline?.stats().queueMs ?? 0,
         hint: sdkBoundary(this.displayHint ?? this.passage.first) ?? undefined,
         ...(this.measure && { onTiming: this.diagnostics.timing }),
       });

@@ -337,6 +337,7 @@ test("two short vowels in one word preserve their separate playback times and co
         state,
         occurrence: 1,
         vowelSite: site,
+        pronunciationSource: "local_replay",
         location: word(2),
         expected: "u",
         observed: "i",
@@ -348,6 +349,7 @@ test("two short vowels in one word preserve their separate playback times and co
     );
     assert.ok(e?.type === "checker");
     assert.equal(e.issue.decisionMs, 2100);
+    assert.equal(e.issue.pronunciationSource, "local_replay");
     assert.equal(e.issue.timeMs, 400 + site * 100);
     memory = remember(memory, e);
   }

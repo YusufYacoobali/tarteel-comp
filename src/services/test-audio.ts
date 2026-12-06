@@ -57,6 +57,7 @@ export async function runWav(
       },
       nextWord,
       {
+        audioBacklogMs: () => queue.stats().queueMs,
         onTiming: d.timing,
         ...(inspectVowels && { onVowelEvidence: d.vowel }),
       },

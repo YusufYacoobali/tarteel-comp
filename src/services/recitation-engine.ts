@@ -17,6 +17,7 @@ export type Issue = {
   timeMs: number;
   decisionMs?: number;
   vowelSite?: number;
+  pronunciationSource?: "whole_word_ctc" | "local_replay";
   decisionMargin?: number;
   expected?: string;
   observed?: string;

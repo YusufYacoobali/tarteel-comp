@@ -6,7 +6,7 @@
     "@expo-google-fonts/dm-sans": "^0.4.2",
     "@expo-google-fonts/lora": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
-    "@tilawa/core": "file:vendor/tilawa-core-2.0.2-tilawah.4.tgz",
+    "@tilawa/core": "file:vendor/tilawa-core-2.0.2-tilawah.5.tgz",
     "expo": "58.1.1",
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",

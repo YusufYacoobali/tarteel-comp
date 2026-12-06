@@ -96,6 +96,9 @@ export function translate(
         observed: event.observed,
         vowelSite: event.vowelSite,
         decisionMargin: event.decisionMargin,
+        ...(event.pronunciationSource && {
+          pronunciationSource: event.pronunciationSource,
+        }),
       }),
       ...(event.evidenceIntervalMs && {
         evidenceIntervalMs: event.evidenceIntervalMs,

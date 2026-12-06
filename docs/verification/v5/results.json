@@ -1,0 +1,4432 @@
+{
+  "ablations": {
+    "A": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 2,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 2,
+          "provisional_only_targets": 2
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 1,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "no_confirmation": 2
+          },
+          "a>u": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 2
+          },
+          "u>i": {
+            "no_confirmation": 1,
+            "i": 1
+          }
+        },
+        "decision_sources": {
+          "v4": 2
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 2,
+          "median": 1403.12,
+          "p95": 1796.25
+        },
+        "hypotheses_at_scored_target_attempts": null,
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": {
+            "n": 798,
+            "median": 0.11,
+            "p95": 0.66
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 22.68,
+            "p95": 50.48
+          },
+          "tracker": {
+            "n": 1256,
+            "median": 1.08,
+            "p95": 10.33
+          },
+          "checker": {
+            "n": 1256,
+            "median": 1.28,
+            "p95": 9.95
+          }
+        },
+        "target_sites": {
+          "attempted": 11,
+          "scored": 11,
+          "suspected": 4
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 3,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 3,
+          "provisional_only_targets": 3
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 1,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 1,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 1,
+            "no_confirmation": 1
+          },
+          "a>u": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "u>i": {
+            "no_confirmation": 1,
+            "i": 1
+          }
+        },
+        "decision_sources": {
+          "v4": 3
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 3,
+          "median": 1010.0,
+          "p95": 3255.38
+        },
+        "hypotheses_at_scored_target_attempts": null,
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": {
+            "n": 774,
+            "median": 0.1,
+            "p95": 0.5
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 28.64,
+            "p95": 53.26
+          },
+          "tracker": {
+            "n": 1315,
+            "median": 0.97,
+            "p95": 8.55
+          },
+          "checker": {
+            "n": 1315,
+            "median": 0.9,
+            "p95": 4.67
+          }
+        },
+        "target_sites": {
+          "attempted": 10,
+          "scored": 10,
+          "suspected": 6
+        }
+      }
+    },
+    "B": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 1,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 1,
+          "provisional_only_targets": 4
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 2,
+            "provisional_only": 2,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "no_confirmation": 2
+          },
+          "a>u": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 2
+          },
+          "u>i": {
+            "no_confirmation": 1,
+            "i": 1
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 1
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 1,
+          "median": 1010.0,
+          "p95": 1010.0
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 50,
+          "median": 6.0,
+          "p95": 11
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 625,
+            "median": 0.26,
+            "p95": 9.19
+          },
+          "harakah": {
+            "n": 822,
+            "median": 0.24,
+            "p95": 8.61
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 57.18,
+            "p95": 151.18
+          },
+          "tracker": {
+            "n": 1256,
+            "median": 0.84,
+            "p95": 32.58
+          },
+          "checker": {
+            "n": 1256,
+            "median": 1.26,
+            "p95": 30.2
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 11,
+          "suspected": 5
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 4,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 4,
+          "provisional_only_targets": 5
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 1,
+            "no_confirmation": 1
+          },
+          "a>u": {
+            "no_confirmation": 1,
+            "u": 1
+          },
+          "i>a": {
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "u>i": {
+            "no_confirmation": 1,
+            "i": 1
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 4
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 4,
+          "median": 1710.56,
+          "p95": 3255.38
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 47,
+          "median": 5,
+          "p95": 11
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 612,
+            "median": 0.36,
+            "p95": 10.92
+          },
+          "harakah": {
+            "n": 798,
+            "median": 0.3,
+            "p95": 11.51
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 122.93,
+            "p95": 361.55
+          },
+          "tracker": {
+            "n": 1315,
+            "median": 1.35,
+            "p95": 55.56
+          },
+          "checker": {
+            "n": 1315,
+            "median": 1.58,
+            "p95": 33.2
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 9
+        }
+      }
+    },
+    "C": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 1,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 1,
+          "provisional_only_targets": 4
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 2,
+            "provisional_only": 2,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "no_confirmation": 2
+          },
+          "a>u": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 2
+          },
+          "u>i": {
+            "no_confirmation": 1,
+            "i": 1
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 1
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 1,
+          "median": 1010.0,
+          "p95": 1010.0
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 50,
+          "median": 6.0,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 625,
+            "median": 0.27,
+            "p95": 6.73
+          },
+          "harakah": {
+            "n": 822,
+            "median": 0.23,
+            "p95": 5.02
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 37.56,
+            "p95": 140.97
+          },
+          "tracker": {
+            "n": 1256,
+            "median": 0.78,
+            "p95": 25.34
+          },
+          "checker": {
+            "n": 1256,
+            "median": 1.17,
+            "p95": 25.12
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 5
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 4,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 4,
+          "provisional_only_targets": 5
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 1,
+            "no_confirmation": 1
+          },
+          "a>u": {
+            "no_confirmation": 1,
+            "u": 1
+          },
+          "i>a": {
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "u>i": {
+            "no_confirmation": 1,
+            "i": 1
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 4
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 4,
+          "median": 1710.56,
+          "p95": 3255.38
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 47,
+          "median": 5,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 612,
+            "median": 0.39,
+            "p95": 3.68
+          },
+          "harakah": {
+            "n": 798,
+            "median": 0.35,
+            "p95": 4.04
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 56.56,
+            "p95": 210.84
+          },
+          "tracker": {
+            "n": 1315,
+            "median": 1.34,
+            "p95": 29.25
+          },
+          "checker": {
+            "n": 1315,
+            "median": 1.46,
+            "p95": 15.59
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 9
+        }
+      }
+    },
+    "D": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 2,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 2,
+          "provisional_only_targets": 2
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "no_confirmation": 2
+          },
+          "a>u": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 2
+          },
+          "u>i": {
+            "i": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 2
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 2,
+          "median": 1230.0,
+          "p95": 1450.0
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 50,
+          "median": 6.0,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 625,
+            "median": 0.99,
+            "p95": 11.93
+          },
+          "harakah": {
+            "n": 822,
+            "median": 0.61,
+            "p95": 11.23
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 47.7,
+            "p95": 128.84
+          },
+          "tracker": {
+            "n": 1256,
+            "median": 1.26,
+            "p95": 26.68
+          },
+          "checker": {
+            "n": 1256,
+            "median": 1.97,
+            "p95": 30.76
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 4
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 5,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 5,
+          "provisional_only_targets": 0
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 1,
+            "no_confirmation": 1
+          },
+          "a>u": {
+            "no_confirmation": 1,
+            "u": 1
+          },
+          "i>a": {
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "u": 1,
+            "no_confirmation": 1
+          },
+          "u>a": {
+            "no_confirmation": 2
+          },
+          "u>i": {
+            "i": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 5
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 5,
+          "median": 1450.0,
+          "p95": 2411.12
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 47,
+          "median": 5,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 612,
+            "median": 0.58,
+            "p95": 9.49
+          },
+          "harakah": {
+            "n": 798,
+            "median": 0.36,
+            "p95": 8.34
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 43.43,
+            "p95": 124.21
+          },
+          "tracker": {
+            "n": 1315,
+            "median": 0.85,
+            "p95": 21.29
+          },
+          "checker": {
+            "n": 1315,
+            "median": 1.02,
+            "p95": 16.8
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 5
+        }
+      }
+    },
+    "E": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 5,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 5,
+          "provisional_only_targets": 1
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "no_confirmation": 2
+          },
+          "a>u": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "i>u": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "a": 2
+          },
+          "u>i": {
+            "i": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 5
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 5,
+          "median": 1450.0,
+          "p95": 3255.38
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 50,
+          "median": 6.0,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": {
+            "n": 822,
+            "median": 0.52,
+            "p95": 5.16
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 24.98,
+            "p95": 52.93
+          },
+          "tracker": {
+            "n": 1256,
+            "median": 1.04,
+            "p95": 10.24
+          },
+          "checker": {
+            "n": 1256,
+            "median": 1.46,
+            "p95": 10.49
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 6
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 9,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 9,
+          "provisional_only_targets": 0
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 1,
+            "no_confirmation": 1
+          },
+          "a>u": {
+            "u": 2
+          },
+          "i>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "i>u": {
+            "u": 1,
+            "no_confirmation": 1
+          },
+          "u>a": {
+            "a": 2
+          },
+          "u>i": {
+            "i": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 9
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 9,
+          "median": 1450.0,
+          "p95": 3255.38
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 47,
+          "median": 5,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": {
+            "n": 798,
+            "median": 0.43,
+            "p95": 5.4
+          },
+          "replay": null,
+          "onnx": {
+            "n": 890,
+            "median": 35.35,
+            "p95": 78.51
+          },
+          "tracker": {
+            "n": 1315,
+            "median": 1.11,
+            "p95": 10.45
+          },
+          "checker": {
+            "n": 1315,
+            "median": 1.06,
+            "p95": 9.3
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 9
+        }
+      }
+    },
+    "F": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 9,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 9,
+          "provisional_only_targets": 0
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 1,
+            "no_confirmation": 1
+          },
+          "a>u": {
+            "no_confirmation": 1,
+            "u": 1
+          },
+          "i>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "i>u": {
+            "u": 2
+          },
+          "u>a": {
+            "a": 2
+          },
+          "u>i": {
+            "i": 2
+          }
+        },
+        "decision_sources": {
+          "local_replay": 4,
+          "whole_word_ctc": 5
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 9,
+          "median": 1796.25,
+          "p95": 3255.38
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 54,
+          "median": 7.0,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 625,
+            "median": 0.78,
+            "p95": 14.01
+          },
+          "harakah": {
+            "n": 822,
+            "median": 0.51,
+            "p95": 11.51
+          },
+          "replay": {
+            "n": 30,
+            "median": 51.32,
+            "p95": 98.08
+          },
+          "onnx": {
+            "n": 890,
+            "median": 67.7,
+            "p95": 198.55
+          },
+          "tracker": {
+            "n": 1256,
+            "median": 1.27,
+            "p95": 32.14
+          },
+          "checker": {
+            "n": 1256,
+            "median": 2.17,
+            "p95": 32.12
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 9
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 11,
+          "edited": 12,
+          "off_target_warnings": 0,
+          "controls": 12,
+          "correct_control_warnings": 0,
+          "control_seconds": 142.888125,
+          "confirmed_targets": 11,
+          "provisional_only_targets": 0
+        },
+        "directions": {
+          "a>i": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 2,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 2,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 2
+          },
+          "a>u": {
+            "u": 2
+          },
+          "i>a": {
+            "no_confirmation": 1,
+            "a": 1
+          },
+          "i>u": {
+            "u": 2
+          },
+          "u>a": {
+            "a": 2
+          },
+          "u>i": {
+            "i": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 9,
+          "local_replay": 2
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 11,
+          "median": 1452.19,
+          "p95": 3255.38
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 49,
+          "median": 5,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": {
+            "n": 612,
+            "median": 1.04,
+            "p95": 16.39
+          },
+          "harakah": {
+            "n": 798,
+            "median": 0.66,
+            "p95": 14.76
+          },
+          "replay": {
+            "n": 15,
+            "median": 60.48,
+            "p95": 592.34
+          },
+          "onnx": {
+            "n": 890,
+            "median": 97.18,
+            "p95": 285.05
+          },
+          "tracker": {
+            "n": 1315,
+            "median": 1.46,
+            "p95": 40.63
+          },
+          "checker": {
+            "n": 1315,
+            "median": 1.92,
+            "p95": 31.16
+          }
+        },
+        "target_sites": {
+          "attempted": 12,
+          "scored": 12,
+          "suspected": 11
+        }
+      }
+    }
+  },
+  "reserved": {
+    "A": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 5,
+          "edited": 30,
+          "off_target_warnings": 0,
+          "controls": 30,
+          "correct_control_warnings": 0,
+          "control_seconds": 334.54656250000005,
+          "confirmed_targets": 5,
+          "provisional_only_targets": 6
+        },
+        "directions": {
+          "a>i": {
+            "edited": 3,
+            "confirmed": 0,
+            "suspected": 3,
+            "provisional_only": 3,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "a>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "i>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 1,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "u>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "absent>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "absent>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "absent>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "no_confirmation": 3
+          },
+          "a>u": {
+            "u": 1,
+            "no_confirmation": 2
+          },
+          "a>absent": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "no_confirmation": 2,
+            "a": 1
+          },
+          "i>u": {
+            "u": 1,
+            "no_confirmation": 2
+          },
+          "i>absent": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 2,
+            "a": 1
+          },
+          "u>i": {
+            "i": 1,
+            "no_confirmation": 2
+          },
+          "u>absent": {
+            "no_confirmation": 2
+          },
+          "absent>a": {
+            "no_confirmation": 2
+          },
+          "absent>i": {
+            "no_confirmation": 2
+          },
+          "absent>u": {
+            "no_confirmation": 2
+          }
+        },
+        "decision_sources": {
+          "v4": 5
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 5,
+          "median": 1259.94,
+          "p95": 1530.0
+        },
+        "hypotheses_at_scored_target_attempts": null,
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": null,
+          "replay": null,
+          "onnx": null,
+          "tracker": null,
+          "checker": null
+        },
+        "target_sites": {
+          "suspected": 11
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 8,
+          "edited": 30,
+          "off_target_warnings": 0,
+          "controls": 30,
+          "correct_control_warnings": 0,
+          "control_seconds": 334.54656250000005,
+          "confirmed_targets": 8,
+          "provisional_only_targets": 11
+        },
+        "directions": {
+          "a>i": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 3,
+            "provisional_only": 2,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 3,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "a>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 3,
+            "provisional_only": 2,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 2,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "i>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 3,
+            "confirmed": 1,
+            "suspected": 3,
+            "provisional_only": 2,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "u>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "absent>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "absent>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          },
+          "absent>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 0,
+            "scored": 0,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "no_confirmation": 2,
+            "i": 1
+          },
+          "a>u": {
+            "u": 2,
+            "no_confirmation": 1
+          },
+          "a>absent": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "a": 1,
+            "no_confirmation": 2
+          },
+          "i>u": {
+            "u": 1,
+            "no_confirmation": 2
+          },
+          "i>absent": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 2,
+            "a": 1
+          },
+          "u>i": {
+            "i": 2,
+            "no_confirmation": 1
+          },
+          "u>absent": {
+            "no_confirmation": 2
+          },
+          "absent>a": {
+            "no_confirmation": 2
+          },
+          "absent>i": {
+            "no_confirmation": 2
+          },
+          "absent>u": {
+            "no_confirmation": 2
+          }
+        },
+        "decision_sources": {
+          "v4": 8
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 8,
+          "median": 1227.72,
+          "p95": 1530.0
+        },
+        "hypotheses_at_scored_target_attempts": null,
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": null,
+          "replay": null,
+          "onnx": null,
+          "tracker": null,
+          "checker": null
+        },
+        "target_sites": {
+          "suspected": 19
+        }
+      }
+    },
+    "E": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 14,
+          "edited": 30,
+          "off_target_warnings": 0,
+          "controls": 30,
+          "correct_control_warnings": 0,
+          "control_seconds": 334.54656250000005,
+          "confirmed_targets": 14,
+          "provisional_only_targets": 5
+        },
+        "directions": {
+          "a>i": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 3,
+            "provisional_only": 1,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 1,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 3,
+            "provisional_only": 1,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "u>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "absent>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 1,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 3
+          },
+          "a>u": {
+            "u": 3
+          },
+          "a>absent": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "a": 2,
+            "no_confirmation": 1
+          },
+          "i>u": {
+            "u": 2,
+            "no_confirmation": 1
+          },
+          "i>absent": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "a": 2,
+            "no_confirmation": 1
+          },
+          "u>i": {
+            "i": 2,
+            "no_confirmation": 1
+          },
+          "u>absent": {
+            "no_confirmation": 2
+          },
+          "absent>a": {
+            "no_confirmation": 2
+          },
+          "absent>i": {
+            "no_confirmation": 2
+          },
+          "absent>u": {
+            "no_confirmation": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 14
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 14,
+          "median": 1435.88,
+          "p95": 1576.06
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 132,
+          "median": 8.0,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": null,
+          "replay": null,
+          "onnx": null,
+          "tracker": null,
+          "checker": null
+        },
+        "target_sites": {
+          "attempted": 29,
+          "scored": 26,
+          "suspected": 19
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 16,
+          "edited": 30,
+          "off_target_warnings": 0,
+          "controls": 30,
+          "correct_control_warnings": 0,
+          "control_seconds": 334.54656250000005,
+          "confirmed_targets": 16,
+          "provisional_only_targets": 6
+        },
+        "directions": {
+          "a>i": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 1,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "u>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 2,
+            "provisional_only": 2,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 2,
+            "provisional_only": 2,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 3
+          },
+          "a>u": {
+            "u": 3
+          },
+          "a>absent": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "a": 3
+          },
+          "i>u": {
+            "u": 2,
+            "no_confirmation": 1
+          },
+          "i>absent": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 1,
+            "a": 2
+          },
+          "u>i": {
+            "i": 3
+          },
+          "u>absent": {
+            "no_confirmation": 2
+          },
+          "absent>a": {
+            "no_confirmation": 2
+          },
+          "absent>i": {
+            "no_confirmation": 2
+          },
+          "absent>u": {
+            "no_confirmation": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 16
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 16,
+          "median": 1399.09,
+          "p95": 1576.06
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 131,
+          "median": 8,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": null,
+          "replay": null,
+          "onnx": null,
+          "tracker": null,
+          "checker": null
+        },
+        "target_sites": {
+          "attempted": 29,
+          "scored": 28,
+          "suspected": 22
+        }
+      }
+    },
+    "F": {
+      "lite": {
+        "counts": {
+          "confirmed_events": 17,
+          "edited": 30,
+          "off_target_warnings": 0,
+          "controls": 30,
+          "correct_control_warnings": 0,
+          "control_seconds": 334.54656250000005,
+          "confirmed_targets": 17,
+          "provisional_only_targets": 3
+        },
+        "directions": {
+          "a>i": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 1,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "u>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "absent>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 1,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 3
+          },
+          "a>u": {
+            "u": 3
+          },
+          "a>absent": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "a": 3
+          },
+          "i>u": {
+            "u": 2,
+            "no_confirmation": 1
+          },
+          "i>absent": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "a": 3
+          },
+          "u>i": {
+            "i": 3
+          },
+          "u>absent": {
+            "no_confirmation": 2
+          },
+          "absent>a": {
+            "no_confirmation": 2
+          },
+          "absent>i": {
+            "no_confirmation": 2
+          },
+          "absent>u": {
+            "no_confirmation": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 14,
+          "local_replay": 3
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 17,
+          "median": 1476.06,
+          "p95": 2142.75
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 135,
+          "median": 8,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": null,
+          "replay": null,
+          "onnx": null,
+          "tracker": null,
+          "checker": null
+        },
+        "target_sites": {
+          "attempted": 29,
+          "scored": 26,
+          "suspected": 20
+        }
+      },
+      "full": {
+        "counts": {
+          "confirmed_events": 16,
+          "edited": 30,
+          "off_target_warnings": 0,
+          "controls": 30,
+          "correct_control_warnings": 0,
+          "control_seconds": 334.54656250000005,
+          "confirmed_targets": 16,
+          "provisional_only_targets": 6
+        },
+        "directions": {
+          "a>i": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>u": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "a>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "i>a": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>u": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "i>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 0,
+            "provisional_only": 0,
+            "attempted": 1,
+            "scored": 1,
+            "control_warnings": 0
+          },
+          "u>a": {
+            "edited": 3,
+            "confirmed": 2,
+            "suspected": 2,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "u>i": {
+            "edited": 3,
+            "confirmed": 3,
+            "suspected": 3,
+            "provisional_only": 0,
+            "attempted": 3,
+            "scored": 3,
+            "control_warnings": 0
+          },
+          "u>absent": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>a": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 2,
+            "provisional_only": 2,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>i": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 2,
+            "provisional_only": 2,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          },
+          "absent>u": {
+            "edited": 2,
+            "confirmed": 0,
+            "suspected": 1,
+            "provisional_only": 1,
+            "attempted": 2,
+            "scored": 2,
+            "control_warnings": 0
+          }
+        },
+        "confirmed_confusion": {
+          "a>i": {
+            "i": 3
+          },
+          "a>u": {
+            "u": 3
+          },
+          "a>absent": {
+            "no_confirmation": 2
+          },
+          "i>a": {
+            "a": 3
+          },
+          "i>u": {
+            "u": 2,
+            "no_confirmation": 1
+          },
+          "i>absent": {
+            "no_confirmation": 2
+          },
+          "u>a": {
+            "no_confirmation": 1,
+            "a": 2
+          },
+          "u>i": {
+            "i": 3
+          },
+          "u>absent": {
+            "no_confirmation": 2
+          },
+          "absent>a": {
+            "no_confirmation": 2
+          },
+          "absent>i": {
+            "no_confirmation": 2
+          },
+          "absent>u": {
+            "no_confirmation": 2
+          }
+        },
+        "decision_sources": {
+          "whole_word_ctc": 16
+        },
+        "altered_word_onset_to_warning_ms": {
+          "n": 16,
+          "median": 1399.09,
+          "p95": 1576.06
+        },
+        "hypotheses_at_scored_target_attempts": {
+          "n": 131,
+          "median": 8,
+          "p95": 14
+        },
+        "stage_ms": {
+          "pronunciationWord": null,
+          "harakah": null,
+          "replay": null,
+          "onnx": null,
+          "tracker": null,
+          "checker": null
+        },
+        "target_sites": {
+          "attempted": 29,
+          "scored": 28,
+          "suspected": 22
+        }
+      }
+    }
+  },
+  "coverage": {
+    "A": {
+      "lite": {
+        "reference": 294,
+        "attempted": 163,
+        "scored": 163,
+        "supported": 121,
+        "minutes": 5.158751041666666,
+        "warnings": 0,
+        "confirmed": 0
+      },
+      "full": {
+        "reference": 294,
+        "attempted": 197,
+        "scored": 197,
+        "supported": 163,
+        "minutes": 5.158751041666666,
+        "warnings": 0,
+        "confirmed": 0
+      }
+    },
+    "F": {
+      "lite": {
+        "reference": 294,
+        "attempted": 294,
+        "scored": 202,
+        "supported": 142,
+        "minutes": 5.158751041666666,
+        "warnings": 0,
+        "confirmed": 0
+      },
+      "full": {
+        "reference": 294,
+        "attempted": 294,
+        "scored": 204,
+        "supported": 148,
+        "minutes": 5.158751041666666,
+        "warnings": 0,
+        "confirmed": 0
+      }
+    }
+  },
+  "internal_controls": {
+    "A": {
+      "lite": {
+        "reference_sites": 144,
+        "attempted": 123,
+        "scored": 123,
+        "agreement": 89
+      },
+      "full": {
+        "reference_sites": 144,
+        "attempted": 124,
+        "scored": 124,
+        "agreement": 104
+      }
+    },
+    "F": {
+      "lite": {
+        "reference_sites": 144,
+        "attempted": 144,
+        "scored": 144,
+        "agreement": 69
+      },
+      "full": {
+        "reference_sites": 144,
+        "attempted": 144,
+        "scored": 144,
+        "agreement": 68
+      }
+    }
+  },
+  "strict": {
+    "lite": {
+      "clean": {
+        "wrongLocks": 0,
+        "confirmed": 0,
+        "resolved": 0
+      },
+      "wrong-continuation": {
+        "wrongLocks": 0,
+        "confirmed": 1,
+        "resolved": 1
+      },
+      "same-surah-jump": {
+        "wrongLocks": 0,
+        "confirmed": 1,
+        "resolved": 1
+      },
+      "away-from-hint": {
+        "wrongLocks": 0,
+        "confirmed": 0,
+        "resolved": 0
+      }
+    },
+    "full": {
+      "clean": {
+        "wrongLocks": 0,
+        "confirmed": 0,
+        "resolved": 0
+      },
+      "wrong-continuation": {
+        "wrongLocks": 0,
+        "confirmed": 1,
+        "resolved": 2
+      },
+      "same-surah-jump": {
+        "wrongLocks": 0,
+        "confirmed": 1,
+        "resolved": 1
+      },
+      "away-from-hint": {
+        "wrongLocks": 0,
+        "confirmed": 0,
+        "resolved": 0
+      }
+    }
+  },
+  "replay_padding": {
+    "0-80": {
+      "lite": {
+        "calls": 5,
+        "correct": 1,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 5,
+          "median": 152.78,
+          "p95": 217.51
+        },
+        "clip_seconds": {
+          "n": 5,
+          "median": 0.8,
+          "p95": 1.04
+        }
+      },
+      "full": {
+        "calls": 2,
+        "correct": 0,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 2,
+          "median": 312.69,
+          "p95": 429.21
+        },
+        "clip_seconds": {
+          "n": 2,
+          "median": 0.96,
+          "p95": 1.08
+        }
+      }
+    },
+    "320-160": {
+      "lite": {
+        "calls": 5,
+        "correct": 4,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 5,
+          "median": 216.93,
+          "p95": 312.41
+        },
+        "clip_seconds": {
+          "n": 5,
+          "median": 1.2,
+          "p95": 1.44
+        }
+      },
+      "full": {
+        "calls": 2,
+        "correct": 2,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 2,
+          "median": 477.78,
+          "p95": 532.49
+        },
+        "clip_seconds": {
+          "n": 2,
+          "median": 1.36,
+          "p95": 1.48
+        }
+      }
+    },
+    "1000-160": {
+      "lite": {
+        "calls": 5,
+        "correct": 5,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 5,
+          "median": 407.0,
+          "p95": 469.68
+        },
+        "clip_seconds": {
+          "n": 5,
+          "median": 1.88,
+          "p95": 2.12
+        }
+      },
+      "full": {
+        "calls": 2,
+        "correct": 2,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 2,
+          "median": 248.75,
+          "p95": 277.44
+        },
+        "clip_seconds": {
+          "n": 2,
+          "median": 2.04,
+          "p95": 2.16
+        }
+      }
+    },
+    "320-360": {
+      "lite": {
+        "calls": 5,
+        "correct": 3,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 5,
+          "median": 186.94,
+          "p95": 396.97
+        },
+        "clip_seconds": {
+          "n": 5,
+          "median": 1.4,
+          "p95": 1.64
+        }
+      },
+      "full": {
+        "calls": 2,
+        "correct": 2,
+        "other": 0,
+        "minutes": 4.725932291666667,
+        "job_ms": {
+          "n": 2,
+          "median": 207.3,
+          "p95": 220.71
+        },
+        "clip_seconds": {
+          "n": 2,
+          "median": 1.56,
+          "p95": 1.68
+        }
+      }
+    }
+  },
+  "isolated": {
+    "developmentA": {
+      "lite": {
+        "a>i": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      },
+      "full": {
+        "a>i": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      }
+    },
+    "developmentF": {
+      "lite": {
+        "a>i": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      },
+      "full": {
+        "a>i": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      }
+    },
+    "additionalA": {
+      "lite": {
+        "a>i": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 3,
+          "target_candidates": 1,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>absent": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 3,
+          "target_candidates": 1,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>absent": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>absent": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>a": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>i": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>u": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      },
+      "full": {
+        "a>i": {
+          "edits": 3,
+          "target_candidates": 2,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 3,
+          "target_candidates": 1,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>absent": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 3,
+          "target_candidates": 1,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>absent": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>absent": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>a": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>i": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>u": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      }
+    },
+    "additionalF": {
+      "lite": {
+        "a>i": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 3,
+          "target_candidates": 2,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>absent": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 3,
+          "target_candidates": 1,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>absent": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 3,
+          "target_candidates": 2,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>absent": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>a": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>i": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>u": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      },
+      "full": {
+        "a>i": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>u": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "a>absent": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "i>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>u": {
+          "edits": 3,
+          "target_candidates": 2,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "i>absent": {
+          "edits": 2,
+          "target_candidates": 2,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "u>a": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>i": {
+          "edits": 3,
+          "target_candidates": 3,
+          "controls": 3,
+          "control_candidates": 0
+        },
+        "u>absent": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>a": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>i": {
+          "edits": 2,
+          "target_candidates": 0,
+          "controls": 2,
+          "control_candidates": 0
+        },
+        "absent>u": {
+          "edits": 2,
+          "target_candidates": 1,
+          "controls": 2,
+          "control_candidates": 0
+        }
+      }
+    }
+  },
+  "control_note": "Matched correct and nominally substituted recordings share a reciter and some source words. The same audio was evaluated on both model tiers.",
+  "first_performance_pass": {
+    "A": {
+      "lite": {
+        "tier": "lite",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 667.25,
+          "p95": 1959.44,
+          "mean": 703.8472222222222
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 1049.44,
+          "mean": -575.5972222222222
+        },
+        "estimatedRealtimePeakQueueMs": 5451.623025000006,
+        "wallRtf": 0.34134300762047526,
+        "cpuMs": 17836.547,
+        "memoryBefore": {
+          "rss": 340811776,
+          "heapTotal": 226877440,
+          "heapUsed": 92322568,
+          "external": 8868496,
+          "arrayBuffers": 6977373
+        },
+        "memoryAfter": {
+          "rss": 543666176,
+          "heapTotal": 279252992,
+          "heapUsed": 130957576,
+          "external": 17004090,
+          "arrayBuffers": 14852362
+        },
+        "peakProcessKiB": 555132,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.14,
+            "p95": 0.5,
+            "mean": 0.2649996253521621
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.25,
+            "p95": 82.16,
+            "mean": 27.686909830985915
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.25,
+            "p95": 82.17,
+            "mean": 27.695634343661997
+          },
+          "onnx": {
+            "n": 111,
+            "median": 18.14,
+            "p95": 250.1,
+            "mean": 85.11907954954957
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 18.16,
+            "p95": 250.39,
+            "mean": 85.18273491891901
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.24,
+            "p95": 2.55,
+            "mean": 0.9704387297296807
+          },
+          "tracker": {
+            "n": 138,
+            "median": 1.05,
+            "p95": 15.27,
+            "mean": 5.850395420289906
+          },
+          "sdk.tracker": {
+            "n": 138,
+            "median": 1.09,
+            "p95": 16.01,
+            "mean": 5.988807942029061
+          },
+          "checker": {
+            "n": 138,
+            "median": 3.29,
+            "p95": 18.41,
+            "mean": 9.455864282608692
+          },
+          "sdk.checker": {
+            "n": 138,
+            "median": 3.3,
+            "p95": 18.43,
+            "mean": 9.475534528985536
+          },
+          "sdk.harakah": {
+            "n": 115,
+            "median": 0.16,
+            "p95": 0.81,
+            "mean": 0.2739833217390934
+          }
+        }
+      },
+      "full": {
+        "tier": "full",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 676.06,
+          "p95": 1259.44,
+          "mean": 681.625
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 349.44,
+          "mean": -597.8194444444445
+        },
+        "estimatedRealtimePeakQueueMs": 8.945576000000074,
+        "wallRtf": 0.09997771337771703,
+        "cpuMs": 4861.339,
+        "memoryBefore": {
+          "rss": 359235584,
+          "heapTotal": 223793152,
+          "heapUsed": 133642912,
+          "external": 8868496,
+          "arrayBuffers": 6977373
+        },
+        "memoryAfter": {
+          "rss": 586498048,
+          "heapTotal": 275582976,
+          "heapUsed": 134560448,
+          "external": 22055325,
+          "arrayBuffers": 19903597
+        },
+        "peakProcessKiB": 578728,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.12,
+            "p95": 0.3,
+            "mean": 0.16767764788733908
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.19,
+            "p95": 29.4,
+            "mean": 7.862662794366196
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.19,
+            "p95": 29.4,
+            "mean": 7.8660802873239675
+          },
+          "onnx": {
+            "n": 111,
+            "median": 21.63,
+            "p95": 34.67,
+            "mean": 24.395549594594616
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 21.65,
+            "p95": 34.71,
+            "mean": 24.421926108108106
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.2,
+            "p95": 0.47,
+            "mean": 0.3224928108107912
+          },
+          "tracker": {
+            "n": 144,
+            "median": 0.74,
+            "p95": 5.62,
+            "mean": 1.5231365833332877
+          },
+          "sdk.tracker": {
+            "n": 144,
+            "median": 0.78,
+            "p95": 5.95,
+            "mean": 1.5669898333333157
+          },
+          "checker": {
+            "n": 144,
+            "median": 2.66,
+            "p95": 5.77,
+            "mean": 3.308758743055585
+          },
+          "sdk.checker": {
+            "n": 144,
+            "median": 2.67,
+            "p95": 5.77,
+            "mean": 3.3154308541666384
+          },
+          "sdk.harakah": {
+            "n": 121,
+            "median": 0.1,
+            "p95": 0.4,
+            "mean": 0.1727024214875982
+          }
+        }
+      }
+    },
+    "F": {
+      "lite": {
+        "tier": "lite",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 667.25,
+          "p95": 1959.44,
+          "mean": 703.8472222222222
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 1049.44,
+          "mean": -575.5972222222222
+        },
+        "estimatedRealtimePeakQueueMs": 26.894266000000243,
+        "wallRtf": 0.08556011048542832,
+        "cpuMs": 4248.608,
+        "memoryBefore": {
+          "rss": 288858112,
+          "heapTotal": 226885632,
+          "heapUsed": 91418472,
+          "external": 8868496,
+          "arrayBuffers": 6977373
+        },
+        "memoryAfter": {
+          "rss": 548691968,
+          "heapTotal": 285552640,
+          "heapUsed": 173409656,
+          "external": 54521998,
+          "arrayBuffers": 52367844
+        },
+        "peakProcessKiB": 559004,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.12,
+            "p95": 0.28,
+            "mean": 0.16333245352113704
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.19,
+            "p95": 24.98,
+            "mean": 6.197962205633795
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.2,
+            "p95": 24.99,
+            "mean": 6.201789033802802
+          },
+          "onnx": {
+            "n": 111,
+            "median": 14.87,
+            "p95": 32.28,
+            "mean": 19.00882778378382
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 14.88,
+            "p95": 32.3,
+            "mean": 19.031476549549577
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.22,
+            "p95": 0.67,
+            "mean": 0.274957180180159
+          },
+          "tracker": {
+            "n": 138,
+            "median": 0.8,
+            "p95": 6.55,
+            "mean": 1.6704620869565285
+          },
+          "sdk.tracker": {
+            "n": 138,
+            "median": 0.82,
+            "p95": 6.59,
+            "mean": 1.7241083840579225
+          },
+          "checker": {
+            "n": 138,
+            "median": 3.17,
+            "p95": 8.75,
+            "mean": 3.960182536231916
+          },
+          "sdk.checker": {
+            "n": 138,
+            "median": 3.17,
+            "p95": 8.76,
+            "mean": 3.9675835434782787
+          },
+          "sdk.pronunciationWord": {
+            "n": 81,
+            "median": 0.86,
+            "p95": 2.91,
+            "mean": 1.152944629629614
+          },
+          "sdk.harakah": {
+            "n": 116,
+            "median": 0.56,
+            "p95": 2.98,
+            "mean": 0.9144406896551761
+          }
+        }
+      },
+      "full": {
+        "tier": "full",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 676.06,
+          "p95": 1259.44,
+          "mean": 681.625
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 349.44,
+          "mean": -597.8194444444445
+        },
+        "estimatedRealtimePeakQueueMs": 0,
+        "wallRtf": 0.09814378721220404,
+        "cpuMs": 4547.717,
+        "memoryBefore": {
+          "rss": 358137856,
+          "heapTotal": 223784960,
+          "heapUsed": 130170096,
+          "external": 8868496,
+          "arrayBuffers": 6977373
+        },
+        "memoryAfter": {
+          "rss": 586518528,
+          "heapTotal": 277164032,
+          "heapUsed": 148463848,
+          "external": 34392687,
+          "arrayBuffers": 32240959
+        },
+        "peakProcessKiB": 582544,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.11,
+            "p95": 0.23,
+            "mean": 0.15321124225354676
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.16,
+            "p95": 29.8,
+            "mean": 7.696615467605643
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.16,
+            "p95": 29.8,
+            "mean": 7.699468064788715
+          },
+          "onnx": {
+            "n": 111,
+            "median": 21.42,
+            "p95": 35,
+            "mean": 23.887933261261253
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 21.44,
+            "p95": 35.1,
+            "mean": 23.91377038738737
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.18,
+            "p95": 0.38,
+            "mean": 0.28730051351358926
+          },
+          "tracker": {
+            "n": 144,
+            "median": 0.71,
+            "p95": 4.39,
+            "mean": 1.3518727013888945
+          },
+          "sdk.tracker": {
+            "n": 144,
+            "median": 0.76,
+            "p95": 4.69,
+            "mean": 1.3913996041666792
+          },
+          "checker": {
+            "n": 144,
+            "median": 2.84,
+            "p95": 6.87,
+            "mean": 3.483699604166677
+          },
+          "sdk.checker": {
+            "n": 144,
+            "median": 2.85,
+            "p95": 6.87,
+            "mean": 3.48860443055554
+          },
+          "sdk.pronunciationWord": {
+            "n": 82,
+            "median": 0.73,
+            "p95": 3.2,
+            "mean": 1.072986146341397
+          },
+          "sdk.harakah": {
+            "n": 122,
+            "median": 0.32,
+            "p95": 2.83,
+            "mean": 0.7878208524589876
+          }
+        }
+      }
+    }
+  },
+  "performance": {
+    "A": {
+      "lite": {
+        "tier": "lite",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 667.25,
+          "p95": 1959.44,
+          "mean": 703.8472222222222
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 1049.44,
+          "mean": -575.5972222222222
+        },
+        "estimatedRealtimePeakQueueMs": 2.406453000000056,
+        "wallRtf": 0.08380880428199816,
+        "cpuMs": 4055.102,
+        "memoryBefore": {
+          "rss": 294510592,
+          "heapTotal": 226353152,
+          "heapUsed": 89680832,
+          "external": 8868496,
+          "arrayBuffers": 6977373
+        },
+        "memoryAfter": {
+          "rss": 549466112,
+          "heapTotal": 282136576,
+          "heapUsed": 169890720,
+          "external": 53466127,
+          "arrayBuffers": 51311973
+        },
+        "peakProcessKiB": 559004,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.16,
+            "p95": 0.35,
+            "mean": 0.19428930422533264
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.24,
+            "p95": 21.35,
+            "mean": 6.095396245070444
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.24,
+            "p95": 21.35,
+            "mean": 6.098573033802836
+          },
+          "onnx": {
+            "n": 111,
+            "median": 17.78,
+            "p95": 34.45,
+            "mean": 18.586401423423414
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 17.8,
+            "p95": 34.51,
+            "mean": 18.613054369369376
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.22,
+            "p95": 0.67,
+            "mean": 0.2919256036035459
+          },
+          "tracker": {
+            "n": 138,
+            "median": 0.9,
+            "p95": 6.59,
+            "mean": 1.6269638913043118
+          },
+          "sdk.tracker": {
+            "n": 138,
+            "median": 0.94,
+            "p95": 6.92,
+            "mean": 1.6916839202897929
+          },
+          "checker": {
+            "n": 138,
+            "median": 3.41,
+            "p95": 7.93,
+            "mean": 3.814366253623193
+          },
+          "sdk.checker": {
+            "n": 138,
+            "median": 3.42,
+            "p95": 7.94,
+            "mean": 3.820189144927547
+          },
+          "sdk.harakah": {
+            "n": 115,
+            "median": 0.14,
+            "p95": 0.57,
+            "mean": 0.24585114782607295
+          }
+        }
+      },
+      "full": {
+        "tier": "full",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 676.06,
+          "p95": 1259.44,
+          "mean": 681.625
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 349.44,
+          "mean": -597.8194444444445
+        },
+        "estimatedRealtimePeakQueueMs": 119.10025999999925,
+        "wallRtf": 0.1406066755857326,
+        "cpuMs": 6143.786,
+        "memoryBefore": {
+          "rss": 367472640,
+          "heapTotal": 223297536,
+          "heapUsed": 103273816,
+          "external": 7229086,
+          "arrayBuffers": 5337963
+        },
+        "memoryAfter": {
+          "rss": 620044288,
+          "heapTotal": 280563712,
+          "heapUsed": 131086184,
+          "external": 19362491,
+          "arrayBuffers": 17210763
+        },
+        "peakProcessKiB": 605512,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.19,
+            "p95": 0.44,
+            "mean": 0.2457664507042121
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.3,
+            "p95": 41.62,
+            "mean": 11.19891893521128
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.3,
+            "p95": 41.63,
+            "mean": 11.210120847887293
+          },
+          "onnx": {
+            "n": 111,
+            "median": 32.37,
+            "p95": 54.49,
+            "mean": 34.68640030630633
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 32.4,
+            "p95": 54.54,
+            "mean": 34.719190324324394
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.26,
+            "p95": 0.67,
+            "mean": 0.3676555045044429
+          },
+          "tracker": {
+            "n": 144,
+            "median": 0.99,
+            "p95": 9.86,
+            "mean": 2.09961765972221
+          },
+          "sdk.tracker": {
+            "n": 144,
+            "median": 1.05,
+            "p95": 9.92,
+            "mean": 2.168079819444472
+          },
+          "checker": {
+            "n": 144,
+            "median": 3.17,
+            "p95": 9.1,
+            "mean": 4.350341256944477
+          },
+          "sdk.checker": {
+            "n": 144,
+            "median": 3.18,
+            "p95": 9.11,
+            "mean": 4.3627993333332835
+          },
+          "sdk.harakah": {
+            "n": 121,
+            "median": 0.15,
+            "p95": 0.68,
+            "mean": 0.28330795867758535
+          }
+        }
+      }
+    },
+    "F": {
+      "lite": {
+        "tier": "lite",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 667.25,
+          "p95": 1959.44,
+          "mean": 703.8472222222222
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 1049.44,
+          "mean": -575.5972222222222
+        },
+        "estimatedRealtimePeakQueueMs": 71.92846199999985,
+        "wallRtf": 0.10426679368281822,
+        "cpuMs": 4808.033,
+        "memoryBefore": {
+          "rss": 290164736,
+          "heapTotal": 226623488,
+          "heapUsed": 89903720,
+          "external": 8868496,
+          "arrayBuffers": 6977373
+        },
+        "memoryAfter": {
+          "rss": 541016064,
+          "heapTotal": 282406912,
+          "heapUsed": 173390624,
+          "external": 54521998,
+          "arrayBuffers": 52367844
+        },
+        "peakProcessKiB": 552048,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.14,
+            "p95": 0.39,
+            "mean": 0.1856130985915461
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.23,
+            "p95": 30.08,
+            "mean": 7.397922076056336
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.23,
+            "p95": 30.09,
+            "mean": 7.402368487323984
+          },
+          "onnx": {
+            "n": 111,
+            "median": 19.89,
+            "p95": 36.35,
+            "mean": 22.801596090090094
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 19.91,
+            "p95": 36.37,
+            "mean": 22.82639175675678
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.21,
+            "p95": 0.71,
+            "mean": 0.28163218018020053
+          },
+          "tracker": {
+            "n": 138,
+            "median": 1.06,
+            "p95": 8.51,
+            "mean": 2.5715460579709752
+          },
+          "sdk.tracker": {
+            "n": 138,
+            "median": 1.11,
+            "p95": 8.58,
+            "mean": 2.6304299420289547
+          },
+          "checker": {
+            "n": 138,
+            "median": 4.1,
+            "p95": 8.33,
+            "mean": 4.65444492028984
+          },
+          "sdk.checker": {
+            "n": 138,
+            "median": 4.11,
+            "p95": 8.33,
+            "mean": 4.660415746376855
+          },
+          "sdk.pronunciationWord": {
+            "n": 81,
+            "median": 1.03,
+            "p95": 3.23,
+            "mean": 1.3175306666666253
+          },
+          "sdk.harakah": {
+            "n": 116,
+            "median": 0.63,
+            "p95": 3.32,
+            "mean": 1.0268369568965885
+          }
+        }
+      },
+      "full": {
+        "tier": "full",
+        "threads": 1,
+        "acquired": [
+          {
+            "word": "2:4:1",
+            "available": 5000
+          },
+          {
+            "word": "2:4:2",
+            "available": 5000
+          }
+        ],
+        "acquisitionMs": 4550,
+        "matched": 18,
+        "onsetToEventMs": {
+          "n": 18,
+          "median": 676.06,
+          "p95": 1259.44,
+          "mean": 681.625
+        },
+        "endToEventMs": {
+          "n": 18,
+          "median": -460.44,
+          "p95": 349.44,
+          "mean": -597.8194444444445
+        },
+        "estimatedRealtimePeakQueueMs": 59.4300630000007,
+        "wallRtf": 0.12948857191129137,
+        "cpuMs": 5678.355,
+        "memoryBefore": {
+          "rss": 363917312,
+          "heapTotal": 223277056,
+          "heapUsed": 135934256,
+          "external": 8868496,
+          "arrayBuffers": 6977373
+        },
+        "memoryAfter": {
+          "rss": 590442496,
+          "heapTotal": 277688320,
+          "heapUsed": 132027008,
+          "external": 20238844,
+          "arrayBuffers": 18087116
+        },
+        "peakProcessKiB": 587252,
+        "stages": {
+          "sdk.features": {
+            "n": 355,
+            "median": 0.15,
+            "p95": 0.47,
+            "mean": 0.21567097746476424
+          },
+          "listener": {
+            "n": 355,
+            "median": 0.26,
+            "p95": 42.5,
+            "mean": 10.120114546478856
+          },
+          "sdk.listener": {
+            "n": 355,
+            "median": 0.27,
+            "p95": 42.51,
+            "mean": 10.124174304225319
+          },
+          "onnx": {
+            "n": 111,
+            "median": 28.84,
+            "p95": 52.77,
+            "mean": 31.495652612612652
+          },
+          "sdk.onnx": {
+            "n": 111,
+            "median": 28.86,
+            "p95": 52.8,
+            "mean": 31.526157216216266
+          },
+          "sdk.decode": {
+            "n": 111,
+            "median": 0.2,
+            "p95": 0.59,
+            "mean": 0.2806462432432159
+          },
+          "tracker": {
+            "n": 144,
+            "median": 0.89,
+            "p95": 7.53,
+            "mean": 2.0211065486110886
+          },
+          "sdk.tracker": {
+            "n": 144,
+            "median": 0.97,
+            "p95": 7.57,
+            "mean": 2.0889938402777566
+          },
+          "checker": {
+            "n": 144,
+            "median": 3.45,
+            "p95": 8.34,
+            "mean": 4.345814423611078
+          },
+          "sdk.checker": {
+            "n": 144,
+            "median": 3.45,
+            "p95": 8.35,
+            "mean": 4.357966888888983
+          },
+          "sdk.pronunciationWord": {
+            "n": 82,
+            "median": 0.88,
+            "p95": 3.7,
+            "mean": 1.3436553780488238
+          },
+          "sdk.harakah": {
+            "n": 122,
+            "median": 0.42,
+            "p95": 3.73,
+            "mean": 1.0008593606557803
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "apk": "Tilawah-V5-arm64.apk",
+  "applicationId": "com.tilawah.app",
+  "variant": "release",
+  "abi": [
+    "arm64-v8a"
+  ],
+  "bytes": 62030407,
+  "sha256": "fde2f28500af7a4e2c192c3aa9d25bd06523c96aa274c4b3abc45119c1431a4b",
+  "sdkRevision": "c1f690d7c4e879d1a5c2d5d3a382d9819f0ed34a",
+  "engineRevision": "c2c51239fc53f6a5de55a8926d68596968d6d4f6",
+  "sdkArchiveSha256": "174b9b682ce8c125827c450b8b6f37fedb750b6c99d69867001cca803f822f32",
+  "bundleBytes": 5948304,
+  "bundleSha256": "b31bb456e3724e9061a331529e2a98fa083b44414df4e74d5faa96ff9ea89ecd",
+  "nativeLibraries": [
+    "lib/arm64-v8a/libappmodules.so",
+    "lib/arm64-v8a/libc++_shared.so",
+    "lib/arm64-v8a/libexpo-modules-core.so",
+    "lib/arm64-v8a/libexpo-modules-jsi.so",
+    "lib/arm64-v8a/libexpo-modules-v2.so",
+    "lib/arm64-v8a/libexpo-modules-worklets.so",
+    "lib/arm64-v8a/libfbjni.so",
+    "lib/arm64-v8a/libgesturehandler.so",
+    "lib/arm64-v8a/libgifimage.so",
+    "lib/arm64-v8a/libhermestooling.so",
+    "lib/arm64-v8a/libhermesvm.so",
+    "lib/arm64-v8a/libimagepipeline.so",
+    "lib/arm64-v8a/libjsi.so",
+    "lib/arm64-v8a/libnative-filters.so",
+    "lib/arm64-v8a/libnative-imagetranscoder.so",
+    "lib/arm64-v8a/libonnxruntime.so",
+    "lib/arm64-v8a/libonnxruntimejsi.so",
+    "lib/arm64-v8a/libreact_codegen_rngesturehandler_codegen.so",
+    "lib/arm64-v8a/libreact_codegen_rnscreens.so",
+    "lib/arm64-v8a/libreact_codegen_rnsvg.so",
+    "lib/arm64-v8a/libreact_codegen_safeareacontext.so",
+    "lib/arm64-v8a/libreactnative.so",
+    "lib/arm64-v8a/libreanimated.so",
+    "lib/arm64-v8a/librnscreens.so",
+    "lib/arm64-v8a/libstatic-webp.so",
+    "lib/arm64-v8a/libworklets.so",
+    "lib/arm64-v8a/libzstd-kmp.so"
+  ],
+  "registeredModules": {
+    "expo.modules.quranaudiostream.QuranAudioStreamModule": "z23",
+    "ai.onnxruntime.reactnative.OnnxruntimePackage": "cr2"
+  },
+  "signature": {
+    "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "verifiedSchemes": [
+      "v2"
+    ]
+  },
+  "buildHost": "Linux, Gradle assembleRelease, arm64-v8a, React Native source fallback",
+  "cleanExpoWindowsPluginOrderVerifiedOnLinux": true,
+  "v5PhysicalDeviceSmokeTest": false,
+  "v5WindowsBuildExecuted": false
+}

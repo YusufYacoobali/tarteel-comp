@@ -1,13 +1,13 @@
 // Nominal Quran-word minimal pairs. The recording is a different, authentic word,
 // not a speaker performing a labelled error. Report per-case evidence, not accuracy.
-import { loadNodeTier, readWav } from "@tilawa/core/node";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 const require = createRequire(import.meta.url),
-  root = dirname(require.resolve("@tilawa/core/package.json"));
+  root = process.env.TILAWAH_BENCH_SDK ?? dirname(require.resolve("@tilawa/core/package.json"));
 const sdk = (p) => import(pathToFileURL(join(root, "dist", p)).href);
+const { loadNodeTier, readWav } = await sdk("node.js");
 const { createListener } = await sdk("runtime/listener.js");
 const { align } = await sdk("engine/align.js");
 const { PosteriorFrames, HeadFrames, assessHarakah, loadReferenceIndex } =

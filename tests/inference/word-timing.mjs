@@ -117,6 +117,7 @@ try {
   const expected = new Map(words.map((w) => [w.word, w])),
     firsts = new Set(),
     positions = [];
+  const memoryBefore = process.memoryUsage();
   let fed = 0,
     queue = 0,
     peakQueue = 0,
@@ -220,6 +221,8 @@ try {
       estimatedRealtimePeakQueueMs: peakQueue,
       wallRtf: elapsed / fed,
       cpuMs: (usage.user + usage.system) / 1000,
+      memoryBefore,
+      memoryAfter: process.memoryUsage(),
       peakProcessKiB: process.resourceUsage().maxRSS,
       stages: Object.fromEntries(
         Object.entries(timings).map(([k, v]) => [k, summary(v)]),

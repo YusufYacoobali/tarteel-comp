@@ -1,9 +1,12 @@
 // Each target keeps its five preceding and two following Quran words. At the target,
 // play either its authentic recording or a recorded nominal minimal pair.
 // A control session exercises the identical microphone-facing SDK API with no diagnostics.
-import { createTilawa, readWav } from "@tilawa/core/node";
+import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+const { createTilawa, readWav } = await import(process.env.TILAWAH_BENCH_SDK
+  ? pathToFileURL(join(process.env.TILAWAH_BENCH_SDK, "dist/node.js")).href
+  : "@tilawa/core/node");
 const [cacheDir, dir, tier] = process.argv.slice(2);
 const spec = JSON.parse(readFileSync(join(dir, "word-fixtures.json")));
 const engine = await createTilawa({ models: "v2", tier, cacheDir, threads: 1 });
@@ -14,21 +17,30 @@ try {
   for (const [i, pair] of spec.pairs.entries())
     for (const control of [false, true]) {
       const logEvidence = process.argv.includes("--trace");
+      const attempts = [];
       const targetSites = new Map();
+      const stageMs = {};
+      const timed = process.argv.includes("--timing");
       const context = spec.contexts[i],
         session = engine.startMemorization(
           {
             from: ref(context[0]),
             to: ref(context.at(-1)),
           },
-          logEvidence
-            ? {
-                onVowelEvidence(sample) {
-                  if (key(address(sample.word)) === key(pair.target.addr))
-                    targetSites.set(sample.site, sample);
-                },
-              }
-            : {},
+          {
+            ...(timed && {
+              onTiming({ stage, ms }) {
+                (stageMs[stage] ??= []).push(ms);
+              },
+            }),
+            ...(logEvidence && {
+              onVowelEvidence(sample) {
+                attempts.push({ decisionMs: fed, ...sample });
+                if (key(address(sample.word)) === key(pair.target.addr))
+                  targetSites.set(sample.site, sample);
+              },
+            }),
+          },
         );
       let fed = 0,
         firstAudible = null,
@@ -63,6 +75,7 @@ try {
             expected: e.expected,
             observed: e.observed,
             interval: e.evidenceIntervalMs,
+            provenance: e.pronunciationSource,
             decision: fed,
           });
       });
@@ -105,7 +118,12 @@ try {
             firstAudible,
             targetOnset,
             events,
-            ...(logEvidence && { targetSites: [...targetSites.values()] }),
+            ...(logEvidence && {
+              targetSites: [...targetSites.values()],
+              attempts,
+            }),
+            ...(timed && { stageMs }),
+            durationMs: fed,
           }),
         );
       } finally {

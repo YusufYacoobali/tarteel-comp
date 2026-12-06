@@ -24,6 +24,7 @@ export type DiagnosticsReport = {
   evidenceToRenderCommitMs?: number;
   deviations?: number;
   vowelWarnings?: number;
+  vowelAttemptCounts?: Record<string, number>;
   vowelEvidence?: import("@tilawa/core").VowelEvidence[];
   sdk?: string;
   model?: string;
@@ -70,6 +71,9 @@ export class Diagnostics {
     r.max = Math.max(r.max, s.ms);
   };
   vowel = (s: import("@tilawa/core").VowelEvidence) => {
+    const counts = (this.report.vowelAttemptCounts ??= {});
+    const outcome = s.coverage ?? s.result;
+    counts[outcome] = (counts[outcome] ?? 0) + 1;
     const recent = (this.report.vowelEvidence ??= []);
     if (recent.length === 256) recent.shift();
     recent.push(s);
