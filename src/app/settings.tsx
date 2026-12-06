@@ -1,1 +1,1 @@
-export { default } from '@/screens/settings';
+export { default } from "@/screens/settings";

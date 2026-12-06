@@ -1,0 +1,80 @@
+# Verification report · 6 December 2026
+
+## Reader and application
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Rebuild SDK | Passed | An independent fetch of fork revision 9ac9e4a0, clean install and pack produced the committed SHA-256 `ac1a122491f2fdc47b91085b9ceccc7892b3fbc1cce44a1ce8d3b39c0f1b8f74`. |
+| Full Quran regeneration | Passed | All pinned inputs, font and ref-v3 passed SHA-256 verification. Regeneration reproduced every output file, 847 pages, 10,995 rows and all 6,236 ayahs. Unresolved mapping count was zero. |
+| Application regression suite | Passed | TypeScript, ESLint and 12 tests. Every one of 83,668 display tokens round-tripped to its page and line. Every one of 77,433 reference words mapped to spoken text in its own ayah. Tests also covered all navigation indexes, checker lifecycles, holds, manual practice, late PCM, final drain, corrupt preferences, 15,000 bookmarks and over 2,000 sessions. |
+| Visual review and interaction | Passed on Chromium at 393 × 852 and 320 × 640 | Inspected actual rendered pages including 1, 3, 100, 808 and 847. Automated checks measured the word boxes, limited the mounted page window to three and checked for clipped words. On page 808, all three themes and conceal, word reveal and peek retained the same geometry. The narrower run enabled animations. Adjacent page turns worked with the browser set offline. Roomier reading, resetting a passage, saving hints and reopening a saved page and bookmark passed. |
+| File installer and local recording | Passed with an actual temporary filesystem and an Expo filesystem test adapter | Used the genuine model and reference. Verified insufficient space, partial-file cleanup on cancel, successful retry, network-free cache validation, same-size corruption repair, deletion, WAV header, normalised PCM conversion and empty recording cleanup. OS-native download, playback, permission prompts and backup exclusion require separate mobile checks. |
+| Android and iOS project generation | Passed | Expo SDK 58 generated both native projects. The Android Kotlin PCM module compiled against the selected SDK. |
+| Metro and Hermes compilation | Passed | Expo exported web and both native platforms. Both mobile bundles compiled to Hermes bytecode with the pinned SDK and its ESM/JSON dependencies. |
+
+[Opening page](verification/opening.png) · [Dense page in dark mode](verification/page-808-dark.png) · [Same page concealed](verification/page-808-concealed.png)
+
+## Real recitation
+
+The pinned test is the fork’s 28.6004-second recording of Ya-Sin 36:1–5, mono PCM at 44,100 Hz. Its SHA-256 is `016bf3b4df7fd1d85e1c143e8e36a7368f0204ec2dc0c7a12ab3e57f04070302`. Each case pushed actual audio in 100 ms blocks through the SDK and awaited the final flush. The edits use inter-ayah silences in the same recording. Intra-word edit boundaries are approximate, and these edited cases have no independent teacher annotation. No microphone audio from a user was collected. [Pinned fixture](https://github.com/YusufYacoobali/tilawa-ai/blob/9ac9e4a01c4424718578d11804b57647273afbb3/web/frontend/e2e/fixtures/multi_036_001_005.wav)
+
+| Audio supplied to Lite | Observed result after flush, Node ORT 1.24.3 |
+| --- | --- |
+| Clean, free recitation | Locked at 36:5:3 with zero confirmed mistakes. |
+| Clean, declared 36:1–5 | Locked at 36:5:3 with zero confirmed mistakes. |
+| Four seconds of silence or 0.2 seconds of initial audio | No lock and no confirmed mistake. |
+| Four-second silent pause | Reached 36:5:3 with zero confirmed mistakes. |
+| Repeat of 36:3 | Reached 36:5:3 with zero confirmed mistakes. |
+| Insert the one word of 36:1 before 36:4 | Confirmed an added word at 36:4:1. |
+| Remove the single opening word of 36:1 | Missed the omission. Reached 36:5:3. |
+| Substitute the one-word clip for the opening of 36:4 | Confirmed an omission at 36:4:1. The intended substitution class was missed. |
+| Jump from 36:2 to 36:5 | Confirmed a skipped passage anchored at 36:3:1. Other provisional events ended resolved or uncertain. |
+| Begin 36:5 early and immediately restart 36:4 | Confirmed an addition at 36:4:1. A self-correction was not recognised in this edit. |
+
+The desktop clean runs took 8.30 seconds in free mode and 6.52 seconds in declared mode, corresponding to real-time factors of 0.29 and 0.23 on this shared Linux host. The emulator and builds were active concurrently. These timings describe the desktop SDK pipeline. The app retains the SDK’s default checker policy. Production feedback uses confirmed events, keeps hints separate and never calculates an accuracy percentage. [Full events, states and timings](verification/node-lite.jsonl)
+
+## Native execution and release gates
+
+**Android acoustic parity passed.** ONNX Runtime 1.24.3 accepted all 75 inputs and returned 304 finite log probabilities. The largest absolute difference from Node was **0.00000763**, below the test tolerance of 0.01.
+
+The Android native probe uses the official 1.24.3 Android AAR and the exact Lite ONNX model. It captures a real first acoustic window and its recurrent inputs from the matching Node backend, including int64 tensors. The device binary requests the same output head, checks shape and finiteness, and compares every log probability against the captured Node result. This covers the acoustic backend independently of the React Native adapter, microphone, tracker and checker.
+
+The environment is Linux with a software-emulated Android x86_64 API 30 image. The standard Gradle build encountered restricted access to React Native’s binary Maven host. The source build substitutes the React Native/Hermes projects from the locked dependency. The iOS toolchain requires macOS and Xcode.
+
+No physical Android phone or iPhone was available. The app offers Lite. Full is withheld pending real-device measurements. The following release gates remain open wherever the results above do not explicitly cover them.
+
+| Device check | Measurement or evidence still needed |
+| --- | --- |
+| Android and iOS first launch and operation | Cold first paint against the two-second target, real font rendering across small and large devices, swipe frame pacing against 60 FPS and VoiceOver/TalkBack reading order. |
+| Audio on each operating system | First permission denial and recovery, live microphone start/stop, route and call interruption, leaving the reader, WAV playback/seek/rename/delete, recovery of missing files and metadata after process restart. |
+| Native model setup | First download, cancellation and retry through the real network stack, low storage, cached reopening in airplane mode and native SHA verification. |
+| Recognition | Same-fixture free/declared tracking and checker parity, especially before the first lock, repeated ayahs, substitutions and self-correction. Multiple independent reciters and reliably labelled errors are needed to quantify accuracy. |
+| Sustained device use | Thirty-minute microphone session, capture-to-highlight latency, audio backlog, memory growth, battery change and thermal state. Lite and Full require separate device results. No phone battery, temperature, memory, first-paint, frame-rate or Full-tier figures are claimed. |
+| Publication | Explicit redistribution terms for the exact QUL edition and QuranWBW font. See the restoration audit. |
+
+## Reproduce the checks
+
+```sh
+npm ci
+npm run verify
+python scripts/import-mushaf.py --check
+npx expo export --platform all
+
+# Chromium reader regression, using a separately running local static server for dist/
+python tests/reader-browser.py http://127.0.0.1:3941 --chromium /usr/bin/chromium
+
+# Genuine PCM through the pinned Node adapter and ORT
+bash scripts/inference-fixtures.sh /tmp/tilawah-fixtures
+npm ci --prefix tests/inference
+node tests/inference/recitation.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/multi_036_001_005.wav
+
+# Exercise the application installer and WAV writer using a disk-backed test adapter
+MODEL=/tmp/tilawah-fixtures/cache/tilawa-v2-lite-c16-l128-int8@1/model.onnx
+npx tsx --require ./tests/inference/fs-harness.cjs tests/inference/storage-check.cts "$MODEL" /tmp/tilawah-fixtures/ref-v3.json
+
+# One-window native ORT parity. Requires an attached test device, adb and Android NDK r27.
+node tests/inference/probe-input.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/multi_036_001_005.wav /tmp/tilawah-input.bin
+bash scripts/probe-android.sh "$MODEL" /tmp/tilawah-input.bin
+```
+
+For the full native adapter fixture, use a separate test checkout. Set its package entry to `./tests/inference/mobile-entry.js` with `npm pkg set main=./tests/inference/mobile-entry.js` and build a custom native app. Put the pinned WAV in the app’s document directory. In its `tilawa-v2` subdirectory, put the model as `lite-1.onnx` and the reference as `ref-v3.json`. The QA screen runs free and declared sessions through the same native adapter used by the app. It verifies the fixture digest, final display reference, model/reference identification and zero confirmed mistakes. Keep the ordinary production package entry as `expo-router/entry`.

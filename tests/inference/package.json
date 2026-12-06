@@ -1,0 +1,4 @@
+{
+  "private": true, "type": "module",
+  "dependencies": {"@tilawa/core":"file:../../vendor/tilawa-core-2.0.2.tgz","onnxruntime-node":"1.24.3"}
+}

@@ -1,0 +1,11 @@
+{"name":"clean-free","seconds":28.6,"elapsedMs":8302,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","locked"],"confirmed":[],"lifecycle":[]}
+{"name":"clean-declared","seconds":28.6,"elapsedMs":6518,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","acquiring","locked"],"confirmed":[],"lifecycle":[]}
+{"name":"silence","seconds":4,"elapsedMs":946,"last":null,"states":[],"confirmed":[],"lifecycle":[]}
+{"name":"pause","seconds":32.6,"elapsedMs":8575,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","acquiring","locked"],"confirmed":[],"lifecycle":[]}
+{"name":"repeated-ayah","seconds":34.6,"elapsedMs":12247,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","acquiring","locked"],"confirmed":[],"lifecycle":[]}
+{"name":"added-word","seconds":33.25,"elapsedMs":16404,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","acquiring","locked"],"confirmed":[["added_word",4,1]],"lifecycle":[["added_word","suspected",4,1,21320],["added_word","confirmed",4,1,23960]]}
+{"name":"omitted-word","seconds":23.95,"elapsedMs":12461,"last":{"surah":36,"ayah":5,"word":3},"states":["acquiring","locked"],"confirmed":[],"lifecycle":[]}
+{"name":"wrong-word","seconds":32.6,"elapsedMs":15726,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","acquiring","locked"],"confirmed":[["omitted_word",4,1]],"lifecycle":[["omitted_word","suspected",4,1,20800],["omitted_word","confirmed",4,1,29840]]}
+{"name":"skipped-passage","seconds":16.2,"elapsedMs":9468,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","acquiring","locked"],"confirmed":[["skipped_passage",3,1]],"lifecycle":[["wrong_word","suspected",3,1,12840],["wrong_word","resolved",3,1,13080],["skipped_passage","suspected",3,1,13080],["wrong_word","suspected",3,2,13080],["skipped_passage","suspected",4,1,13080],["skipped_passage","confirmed",3,1,13480],["wrong_word","uncertain",3,2,13480],["skipped_passage","uncertain",4,1,13480]]}
+{"name":"self-correction","seconds":30.6,"elapsedMs":15495,"last":{"surah":36,"ayah":5,"word":3},"states":["ambiguous","acquiring","locked"],"confirmed":[["added_word",4,1]],"lifecycle":[["skipped_passage","suspected",4,1,17200],["added_word","suspected",4,1,18680],["added_word","confirmed",4,1,20520]]}
+{"name":"short-fragment","seconds":0.2,"elapsedMs":167,"last":null,"states":[],"confirmed":[],"lifecycle":[]}

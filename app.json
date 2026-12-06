@@ -7,15 +7,21 @@
     "icon": "./assets/icon.png",
     "scheme": "tilawah",
     "userInterfaceStyle": "automatic",
-    "ios": { "bundleIdentifier": "com.tilawah.app" },
+    "ios": {
+      "bundleIdentifier": "com.tilawah.app"
+    },
     "android": {
       "package": "com.tilawah.app",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "allowBackup": false
     },
     "web": {
       "name": "Tilawah: Quran AI",
       "shortName": "Tilawah",
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/icon.png"
     },
     "plugins": [
@@ -37,11 +43,12 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "./plugins/with-ort",
+      "./plugins/with-android-verification"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     }
   }
 }

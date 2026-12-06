@@ -1,0 +1,12 @@
+// RN 0.88.1's prepareBoost override references its own FileCollection.
+// Set it to the extracted header tree after the task has been registered.
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects { project ->
+        project.tasks.matching { it.name == 'prepareBoost' }.configureEach { task ->
+            def source = System.getenv('REACT_NATIVE_BOOST_PATH')
+            if (source && task.hasProperty('boostPath')) {
+                task.boostPath.setFrom(project.file(source))
+            }
+        }
+    }
+}

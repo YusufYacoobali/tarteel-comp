@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+android/
+ios/
+!modules/**/android/
+!modules/**/android/**
+!modules/**/ios/
+!modules/**/ios/**
+dist/
+.data-cache/
+*.log
+modules/**/android/build/
+modules/**/android/.cxx/
+__pycache__/

@@ -31,13 +31,14 @@ export function fitMushafFont(
     1,
     Math.min(
       width * 0.25,
-      ((width - 0) * 100) / measuredWidth,
-      ((height - 0) * 100) / measuredHeight,
+      (width * 100) / measuredWidth,
+      (height * 100) / measuredHeight,
     ),
   );
 }
 
 export function pageAtOffset(offset: number, width: number, total: number) {
+  if (width <= 0 || !Number.isFinite(offset)) return 1;
   return Math.max(1, Math.min(total, total - Math.round(offset / width)));
 }
 

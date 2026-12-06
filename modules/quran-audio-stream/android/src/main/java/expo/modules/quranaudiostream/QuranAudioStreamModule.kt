@@ -34,7 +34,9 @@ class QuranAudioStreamModule : Module() {
     check(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
       "Microphone permission is required before starting a stream."
     }
-    val rate = 16000
+    val rate = listOf(16000, 48000, 44100).firstOrNull {
+      AudioRecord.getMinBufferSize(it, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT) > 0
+    } ?: error("No supported microphone sample rate.")
     val minimum = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
     check(minimum > 0) { "This device does not support 16 kHz microphone capture." }
     val audio = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate,
@@ -50,12 +52,20 @@ class QuranAudioStreamModule : Module() {
     running = true
     worker = Thread({
       var offset = 0L
-      val buffer = ShortArray(1600)
+      var routeId: Int? = null
+      val buffer = ShortArray(rate / 10)
       try {
         while (running) {
           val count = audio.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
-          if (!running) break
+          if (!running && count <= 0) break
           check(count > 0) { "Microphone read failed ($count)." }
+          // AudioRecord can continue yielding silence after a call takes the input.
+          if (android.os.Build.VERSION.SDK_INT >= 29 && audio.activeRecordingConfiguration?.isClientSilenced == true) {
+            error("Another app or a call interrupted microphone access.")
+          }
+          val route = audio.routedDevice?.id
+          if (routeId != null && route != null && route != routeId) error("Microphone route changed. Restart listening to use the new input.")
+          if (route != null) routeId = route
           synchronized(lock) {
             check(pending < 8) { "Audio processing fell behind. Please restart listening." }
             pending++
@@ -65,7 +75,7 @@ class QuranAudioStreamModule : Module() {
           offset += count
         }
       } catch (error: Throwable) {
-        if (running) sendEvent("onError", mapOf("message" to (error.message ?: "Microphone capture failed.")))
+        if (running) sendEvent("onError", mapOf("streamId" to id, "message" to (error.message ?: "Microphone capture failed.")))
       } finally {
         synchronized(lock) {
           running = false
@@ -73,7 +83,7 @@ class QuranAudioStreamModule : Module() {
           audio.release()
           worker = null
         }
-        sendEvent("onStopped", mapOf("reason" to "capture-ended", "streamId" to id))
+        sendEvent("onStopped", mapOf("reason" to "capture-ended", "streamId" to id, "frames" to offset.toDouble()))
       }
     }, "QuranPcmCapture").also { it.start() }
     mapOf("sampleRate" to rate, "channels" to 1, "streamId" to id)
@@ -85,6 +95,6 @@ class QuranAudioStreamModule : Module() {
       try { recorder?.stop() } catch (_: IllegalStateException) { }
       worker
     }
-    if (wait && thread !== Thread.currentThread()) thread?.join(1000)
+    if (wait && thread !== Thread.currentThread()) thread?.join()
   }
 }

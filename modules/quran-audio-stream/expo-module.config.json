@@ -1,0 +1,1 @@
+{"platforms":["apple","android"],"apple":{"modules":["QuranAudioStreamModule"]},"android":{"modules":["expo.modules.quranaudiostream.QuranAudioStreamModule"]}}

@@ -1,0 +1,86 @@
+import {
+  Directory,
+  File,
+  FileMode,
+  Paths,
+  type FileHandle,
+} from "expo-file-system";
+import { excludeFromBackup } from "./private-storage";
+const directory = () => new Directory(Paths.document, "recitations");
+export function recordingFile(name: string) {
+  if (!/^s-[a-z0-9-]+\.wav$/.test(name)) throw Error("Invalid recording name");
+  return new File(directory(), name);
+}
+export function wavHeader(rate: number, frames: number) {
+  const bytes = new Uint8Array(44),
+    v = new DataView(bytes.buffer);
+  function tag(at: number, s: string) {
+    for (let i = 0; i < s.length; i++) bytes[at + i] = s.charCodeAt(i);
+  }
+  tag(0, "RIFF");
+  v.setUint32(4, 36 + frames * 2, true);
+  tag(8, "WAVE");
+  tag(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  tag(36, "data");
+  v.setUint32(40, frames * 2, true);
+  return bytes;
+}
+export class RecordingWriter {
+  private handle: FileHandle;
+  private file: File;
+  private rate = 0;
+  private frames = 0;
+  static async create(id: string) {
+    directory().create({ intermediates: true, idempotent: true });
+    await excludeFromBackup("recitations");
+    return new RecordingWriter(id);
+  }
+  private constructor(private id: string) {
+    this.file = new File(directory(), id + ".part");
+    this.file.create();
+    this.handle = this.file.open(FileMode.ReadWrite);
+    this.handle.writeBytesSync(new Uint8Array(44));
+  }
+  async append(pcm: Float32Array, rate: number) {
+    if (this.rate && this.rate !== rate)
+      throw Error("Microphone sample rate changed.");
+    this.rate = rate;
+    if ((this.frames + pcm.length) * 2 > 0xffffffff - 36)
+      throw Error("Recording reached the WAV file limit.");
+    const bytes = new Uint8Array(pcm.length * 2),
+      view = new DataView(bytes.buffer);
+    pcm.forEach((v, i) =>
+      view.setInt16(
+        i * 2,
+        Math.round(Math.max(-1, Math.min(1, v)) * (v < 0 ? 32768 : 32767)),
+        true,
+      ),
+    );
+    await this.handle.writeBytes(bytes);
+    this.frames += pcm.length;
+  }
+  async finish() {
+    try {
+      if (this.frames) {
+        this.handle.offset = 0;
+        await this.handle.writeBytes(wavHeader(this.rate, this.frames));
+      }
+    } finally {
+      this.handle.close();
+    }
+    if (!this.frames) {
+      this.file.delete();
+      return undefined;
+    }
+    const target = recordingFile(this.id + ".wav");
+    await this.file.move(target);
+    return target.name;
+  }
+}
