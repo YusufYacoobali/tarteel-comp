@@ -2,7 +2,13 @@
 import { registerRootComponent } from "expo";
 import { useState } from "react";
 import { Button, ScrollView, Text } from "react-native";
-import { File, Paths } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
+import {
+  ensureFiles,
+  files,
+  installedBytes,
+  totalBytes,
+} from "../../src/services/model-storage";
 import { TilawaEngine } from "../../src/services/tilawa-engine";
 import { locate } from "../../src/services/quran-repository";
 
@@ -125,6 +131,58 @@ async function run(report, skipped) {
       : "Passed free and declared native fixture checks",
   );
 }
+// Explicit device QA only. The ordinary application always uses the pinned public HTTPS sources.
+async function testLocalInstall(report) {
+  if (installedBytes() !== 0)
+    throw Error("Use an empty model directory for the installer check.");
+  const original = files.map((f) => f.url);
+  try {
+    for (const f of files) f.url = "http://127.0.0.1:3957/" + f.name;
+    const interrupt = new AbortController();
+    let cancelledAt = 0;
+    try {
+      await ensureFiles(interrupt.signal, (bytes, stage) => {
+        if (
+          stage === "Downloading" &&
+          bytes >= 65536 &&
+          !interrupt.signal.aborted
+        ) {
+          cancelledAt = bytes;
+          interrupt.abort();
+        }
+      });
+    } catch (error) {
+      if (!interrupt.signal.aborted) throw error;
+    }
+    const directory = new Directory(Paths.document, "tilawa-v2");
+    if (
+      !cancelledAt ||
+      installedBytes() ||
+      directory.list().some((f) => f.name.endsWith(".part"))
+    )
+      throw Error("Cancelled setup left material on disk or missed progress.");
+    report("Cancelled native download and cleaned partial files");
+    console.log("TILAWAH_INSTALL_CANCEL " + cancelledAt);
+    const verified = [];
+    await ensureFiles(new AbortController().signal, (bytes, stage) => {
+      if (stage === "Verified") verified.push(bytes);
+    });
+    if (
+      installedBytes() !== totalBytes ||
+      verified.length !== 2 ||
+      verified[0] !== files[0].bytes ||
+      verified[1] !== totalBytes
+    )
+      throw Error("Native installer did not validate both files");
+    const result = { cancelledAt, verified };
+    console.log("TILAWAH_INSTALL_RESULT " + JSON.stringify(result));
+    report("Passed native download cancellation and retry");
+  } finally {
+    files.forEach((f, i) => {
+      f.url = original[i];
+    });
+  }
+}
 function Probe() {
   const [lines, setLines] = useState([]),
     [running, setRunning] = useState(false);
@@ -133,7 +191,8 @@ function Probe() {
     setRunning(true);
     setLines([]);
     try {
-      await run(report, skipped);
+      if (skipped === "install") await testLocalInstall(report);
+      else await run(report, skipped);
     } catch (e) {
       report(String(e));
       console.error("TILAWAH_NATIVE_QA " + e);
@@ -152,6 +211,11 @@ function Probe() {
         title="Check a skipped passage"
         disabled={running}
         onPress={() => check(true)}
+      />
+      <Button
+        title="Check local fixture downloads"
+        disabled={running}
+        onPress={() => check("install")}
       />
       {lines.map((line, i) => (
         <Text selectable key={i}>

@@ -46,7 +46,7 @@ Process resident memory measured 568.5 MiB at the first sample, reached 666.2 Mi
 
 ## Native execution and release gates
 
-On a second API 31 emulator, the ordinary app remained usable after denying the first microphone request. It showed the reason, accepted a retry and started recording after selecting “While using the app”. Under software emulation the eight-packet queue filled. The app displayed the overload, stopped capture and preserved the accepted frames in a private mono 16 kHz PCM16 WAV. The file had 17,600 frames (1.10 seconds) and a valid 35,244-byte container. The emulator had no physical microphone. [Capture and permission results](verification/android-recording.json)
+On a second API 31 emulator, the ordinary app remained usable after denying the first microphone request. It showed the reason, accepted a retry and started recording after selecting “While using the app”. Under software emulation the eight-packet queue filled. The app displayed the overload, stopped capture and preserved the accepted frames in a private mono 16 kHz PCM16 WAV. The file had 17,600 frames (1.10 seconds) and a valid 35,244-byte container. Activity reopened the file, playback reached its end, and a separate seek to one second updated the player. Renaming persisted. Deleting removed the WAV while preserving the renamed summary and recorded duration in local storage. The emulator had no physical microphone. [Capture and permission results](verification/android-recording.json)
 
 The Hermes libraries shipped in the x86_64 APK ran a separate bytecode check inside Android ART on API 31. Three signed 64-bit integers survived a BigInt64Array buffer round trip, including 9,007,199,254,740,993 and the largest signed int64. The check loads the application’s own Hermes, JSI and fbjni libraries and requires the expected result from JavaScript.
 
@@ -65,8 +65,8 @@ No physical Android phone or iPhone was available. The app offers Lite. Full is 
 | Device check | Measurement or evidence still needed |
 | --- | --- |
 | Android and iOS first launch and operation | Cold first paint against the two-second target, real font rendering across small and large devices, swipe frame pacing against 60 FPS and VoiceOver/TalkBack reading order. |
-| Audio on each operating system | First permission denial and recovery, live microphone start/stop, route and call interruption, leaving the reader, WAV playback/seek/rename/delete, recovery of missing files and metadata after process restart. |
-| Native model setup | First download, cancellation and retry through the real network stack, device low-storage handling and iOS cached reopening. Android verified cached SHA-256 in airplane mode. |
+| Audio on each operating system | Physical microphone start/stop, route and call interruption, backgrounding, pause/resume, missing-file recovery and iOS permission and playback flows. The Android emulator observations are recorded above. |
+| Native model setup | The ordinary Android app reached its retry screen with no partial cache when guest DNS could not resolve GitHub. The environment proxy then presented a certificate chain outside the Android trust store. Direct installation from the public endpoints on a normally connected phone, device low-storage handling and iOS cached reopening remain open. Android verified cached SHA-256 in airplane mode. |
 | Recognition | Same-fixture free/declared tracking and checker parity, especially before the first lock, repeated ayahs, substitutions and self-correction. Multiple independent reciters and reliably labelled errors are needed to quantify accuracy. |
 | Sustained device use | Thirty-minute microphone session, capture-to-highlight latency, audio backlog, memory growth, battery change and thermal state. Lite and Full require separate device results. No phone battery, temperature, memory, first-paint, frame-rate or Full-tier figures are claimed. |
 | Publication | Explicit redistribution terms for the exact QUL edition and QuranWBW font. See the restoration audit. |
@@ -105,3 +105,13 @@ bash scripts/probe-android-hermes.sh android/app/build/outputs/apk/debug/app-deb
 ```
 
 For the full native adapter fixture, use a separate test checkout. Set its package entry to `./tests/inference/mobile-entry.js` with `npm pkg set main=./tests/inference/mobile-entry.js` and build a custom native app. Put the pinned WAV in the app’s document directory. In its `tilawa-v2` subdirectory, put the model as `lite-1.onnx` and the reference as `ref-v3.json`. The QA screen runs free and declared sessions through the same native adapter used by the app. It verifies the fixture digest, final display reference, model/reference identification and zero confirmed mistakes. The separate skipped-passage button feeds Ya-Sin 36:1–2 and 36:5 and requires a single confirmed skip at the displayed 36:3:1, matching the Node case. Keep the ordinary production package entry as `expo-router/entry`.
+
+The installer test uses two pinned files on a loopback server so a device can exercise native HTTP progress, cancellation and retry independently of its public DNS and trust configuration. Start the server on the build machine, connect the test Android emulator with adb, and select **Check local fixture downloads** in the QA app with an empty model directory.
+
+```sh
+python tests/inference/serve-downloads.py "$MODEL" /tmp/tilawah-fixtures/ref-v3.json
+# In another terminal, select the QA emulator and connect its loopback port.
+adb reverse tcp:3957 tcp:3957
+```
+
+The QA button temporarily directs only its two installer requests to this loopback server. The ordinary app always downloads from the pinned HTTPS sources. Disconnect the port with `adb reverse --remove tcp:3957` before running the offline recitation checks.

@@ -24,6 +24,23 @@ async function check() {
     await assert.rejects(checkFiles(), /storage/);
     assert.equal(installedBytes(), 0);
     harness.space = 1e9;
+    for (const [error, message] of [
+      ["UnknownHostException: Unable to resolve host", /internet connection/],
+      [
+        "SSLHandshakeException: Trust anchor for certification path not found",
+        /trusted connection/,
+      ],
+      ["ENOSPC: no space left", /device storage/],
+    ] as const) {
+      harness.onDownload = () => {
+        throw Error(error);
+      };
+      await assert.rejects(checkFiles(), message);
+      assert.deepEqual(
+        fs.readdirSync(path.join(harness.root, "tilawa-v2")),
+        [],
+      );
+    }
     const controller = new AbortController();
     harness.onDownload = () => controller.abort();
     await assert.rejects(

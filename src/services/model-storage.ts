@@ -96,6 +96,18 @@ export async function ensureFiles(
                 done + Math.min(spec.bytes, p.bytesWritten),
                 "Downloading",
               ),
+          }).catch((error: unknown) => {
+            cancelled(signal);
+            const detail = String(error);
+            if (/ENOSPC|no space left|not enough (free )?space/i.test(detail))
+              throw Error("Free up device storage and try again.");
+            if (/certificate|certpath|trust anchor|sslhandshake/i.test(detail))
+              throw Error(
+                "A trusted connection to the model source could not be established. Try another network.",
+              );
+            throw Error(
+              "The recitation files could not be downloaded. Check your internet connection and retry.",
+            );
           });
           cancelled(signal);
           progress(done + spec.bytes, "Checking download");

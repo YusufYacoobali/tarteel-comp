@@ -27,6 +27,13 @@
   },
   "player": {
     "loadedDuration": "0:01",
-    "reachedEnd": "0:01 / 0:01"
-  }
+    "reachedEnd": "0:01 / 0:01",
+    "seek": {
+      "requestedSeconds": 1,
+      "displayAfterSeeking": "0:01 / 0:01"
+    }
+  },
+  "renamedTo": "EmulatorRecording",
+  "deletedAudio": true,
+  "summaryRetained": true
 }
