@@ -45,6 +45,7 @@
       ],
       "expo-asset",
       "./plugins/with-ort",
+      "./plugins/with-windows-cmake",
       "./plugins/with-android-verification"
     ],
     "experiments": {

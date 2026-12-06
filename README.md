@@ -4,7 +4,7 @@ An offline Expo Mushaf reader for the 847-page Taj Company edition. It opens at 
 
 Manual memorisation works immediately. On Android, **Listen** follows free recitation or records locally. **Practise with AI** accepts a page, consecutive pages, a Surah, an ayah range, a Juz or two word addresses. Settings offers Lite (33.2 MB on first install) and Full (76.3 MB). Both share the same verified Quran reference and reopen offline. Audio, mistake history and optional WAV recordings stay on the device.
 
-The Android overhaul and physical-phone acceptance checklist are on the `v2-android-ai` branch. [Verification and known recognition limitations](docs/ANDROID-V2.md) · [Phone checklist](docs/ANDROID-ACCEPTANCE.md)
+The Android app and both model integrations are on `main`. [Verification and known recognition limitations](docs/ANDROID-V2.md) · [Phone checklist](docs/ANDROID-ACCEPTANCE.md)
 
 ## Run locally
 
@@ -34,6 +34,21 @@ npx expo run:android --variant release
 npx expo prebuild --platform ios
 npx expo run:ios --configuration Release
 ```
+
+### Windows release build
+
+Use JDK 21, Node 24 and a USB-debugging-enabled Android phone. In Android Studio's SDK Manager, accept the SDK licences and install Android SDK Platform 37, Build-Tools 37.0.0, NDK 27.1.12297006 and CMake 3.31.6 (enable **Show Package Details**). Then run these commands in PowerShell.
+
+```powershell
+git clone https://github.com/YusufYacoobali/tarteel-comp.git C:\src\tilawah
+cd C:\src\tilawah
+npm ci
+npx expo run:android --variant release
+```
+
+For a checkout with an existing generated `android` directory, run `npx expo prebuild --platform android --no-install` once after pulling the update. Expo applies the Windows configuration to the app and its native dependencies. Android SDK CMake 3.31.6 supplies long-path-aware Ninja 1.12.1. Gradle gives each checkout and module its own short CMake directory under the user's temporary directory, and CMake shortens long object paths at 220 characters. A short checkout path also helps npm, Git and other tools that handle generated sources.
+
+### Linux source build
 
 For a Linux verification build that compiles React Native and Hermes from source, use `bash scripts/android-source-build.sh x86_64` for an emulator or `arm64-v8a` for a phone. Install JDK 21, the Android SDK, CMake, NDK r27, Python 3, a C++ compiler and ICU development headers. This opt-in configuration embeds the production JavaScript in a locally signed debug APK at `android/app/build/outputs/apk/debug/app-debug.apk`. Use a separate checkout for this configuration.
 

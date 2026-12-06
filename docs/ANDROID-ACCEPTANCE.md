@@ -1,13 +1,15 @@
 # Testing Tilawah on an Android phone
 
-Install the ARM64 release APK on a compatible phone, or build from the repository commands below. An existing installation signed with another key cannot be upgraded in place. Use a separate Android profile to preserve existing practice history. Record the phone model, Android version and app commit with each exported report.
+Install the ARM64 release APK on a compatible phone, or build from the repository commands below. An existing installation signed with another key cannot be upgraded in place. To preserve existing practice history, keep the existing install and use a phone without the conflicting signature. Record the phone model, Android version and app commit with each exported report.
 
 ```sh
-git clone --branch v2-android-ai https://github.com/YusufYacoobali/tarteel-comp.git
+git clone https://github.com/YusufYacoobali/tarteel-comp.git
 cd tarteel-comp
 npm ci
 npx expo run:android --variant release
 ```
+
+For a quick check with the supplied APK, use `adb install -r Tilawah-v2-android-ai-arm64.apk`. In **Settings → AI model**, download Lite, then open **Practise → Surah → 1 → Practise with AI** and allow the microphone. Finish the recitation and check the model shown in the summary. Select and download Full and repeat the same passage. Both tiers use the same 8.5 MB reference file. For source builds on Windows, see the [SDK prerequisites and native build instructions](../README.md#windows-release-build).
 
 In Settings, enable local recording and open **Developer diagnostics**. Turn on **Measure resources during microphone sessions**. The live diagnostics control in the reader opens without stopping the microphone. After each test, tap **Finish**, then **Settings → Developer diagnostics → Save diagnostics JSON**. Choose a folder and keep the file with your observations. Export before starting the next test. Audio remains local. The JSON includes positions and issues from file comparisons.
 

@@ -1,12 +1,14 @@
 # Android AI verification · 6 December 2026
 
-The app branch is `v2-android-ai`, based on restoration commit `5b48f78`. It uses Tilawa `2.0.2-tilawah.1` at `f09e97cef70003810adadac9f6db5e7ae41a1fe3`. Both tiers use the on-device ONNX CPU provider. A phone needs a network connection to install its selected model once. [App branch](https://github.com/YusufYacoobali/tarteel-comp/tree/v2-android-ai) · [SDK revision](https://github.com/YusufYacoobali/tilawa-ai/commit/f09e97cef70003810adadac9f6db5e7ae41a1fe3) · [Physical-device acceptance checklist](ANDROID-ACCEPTANCE.md)
+The app and SDK changes are on `main`. The app builds on restoration commit `5b48f78`. It uses Tilawa `2.0.2-tilawah.1` at `f09e97cef70003810adadac9f6db5e7ae41a1fe3`. Both tiers use the on-device ONNX CPU provider. A phone needs a network connection to install its selected model once. [App main](https://github.com/YusufYacoobali/tarteel-comp/tree/main) · [SDK revision](https://github.com/YusufYacoobali/tilawa-ai/commit/f09e97cef70003810adadac9f6db5e7ae41a1fe3) · [Physical-device acceptance checklist](ANDROID-ACCEPTANCE.md)
 
 ## Build and regression evidence
 
 A fresh checkout installed 819 packages with `npm ci`. TypeScript and Expo ESLint passed. All 21 app tests passed, including the segmented passage, audio accounting and model lifecycle regressions. A production web export passed the complete 847-page layout sweep and the manual practice, hint, theme and bookmark scenarios.
 
 The API 31 emulator's x86_64 standalone test APK compiled with the updated Kotlin microphone module and bundled Hermes JavaScript. Android signature verification passed. The APK contains ONNX Runtime and Hermes. The generated Expo module list names QuranAudioStreamModule and MainApplication registers OnnxruntimePackage. [Signed emulator APK inventory](verification/v2/android-emulator-build.json)
+
+The Linux source build produced an ARM64 release APK for sideloading (61,945,575 bytes, SHA-256 `1d97f0ed14148f30f78717a27a32fc3ae66b1d37032ae971c0c1ded304b870fe`). Android's signature verifier accepted its v2 signature. The minified APK contains the microphone and ONNX package registrations, the ARM64 ONNX library and the production Hermes bundle. Settings opened in the x86_64 standalone build. First-use HTTPS downloads, live microphone inference on each tier and phone-specific performance are pending physical-device checks. The APK uses a local testing key. [ARM64 release inventory](verification/v2/android-release.json) · [Windows release instructions](../README.md#windows-release-build)
 
 ## Models and passage support
 
@@ -80,7 +82,7 @@ The reader reveals a mapped word after a reliable, non-held observation. Mapped 
 Use Node 24 and npm 11. Install the Android platform and NDK selected by Expo SDK 58, connect a phone with USB debugging enabled, and run the Android release command. The optional Linux source-build script accepts an ABI and a build variant when React Native's binary repository is unreachable.
 
 ```sh
-git clone --branch v2-android-ai https://github.com/YusufYacoobali/tarteel-comp.git
+git clone https://github.com/YusufYacoobali/tarteel-comp.git
 cd tarteel-comp
 npm ci
 npm run verify

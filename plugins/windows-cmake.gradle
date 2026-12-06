@@ -1,0 +1,21 @@
+// Android SDK CMake 3.31.6 for Windows ships long-path-aware Ninja 1.12.1.
+// Finalize after libraries have supplied their own CMake settings.
+subprojects { module ->
+    ["com.android.application", "com.android.library"].each { pluginId ->
+        module.pluginManager.withPlugin(pluginId) {
+            module.extensions.getByName("androidComponents").finalizeDsl { android ->
+                def cmake = android.externalNativeBuild.cmake
+                // The React Gradle plugin supplies the app CMakeLists during finalization.
+                // Apply to every Android module, including those without a path yet.
+                cmake.version = "3.31.6"
+                def cacheKey = rootProject.projectDir.canonicalPath + "|" + module.path
+                def id = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(cacheKey.getBytes("UTF-8")).encodeHex().toString().take(16)
+                cmake.buildStagingDirectory = new File(System.getProperty("java.io.tmpdir"), "tilawah-cxx/" + id)
+                def arguments = android.defaultConfig.externalNativeBuild.cmake.arguments
+                arguments.removeAll { it.startsWith("-DCMAKE_OBJECT_PATH_MAX=") }
+                arguments.add("-DCMAKE_OBJECT_PATH_MAX=220")
+            }
+        }
+    }
+}
