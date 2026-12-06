@@ -21,7 +21,7 @@ export async function runWav(
   const h = file.open(FileMode.ReadOnly);
   let engine: TilawaEngine | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
-  const d = new Diagnostics(tier),
+  const d = new Diagnostics(tier, true),
     issues = new Map<string, Issue>(),
     events: Issue[] = [];
   let memory = emptyMemory(),
@@ -66,7 +66,7 @@ export async function runWav(
     timer = setInterval(() => {
       const m = queue.stats();
       live?.(d.snapshot(m));
-      d.resources(androidResources());
+      d.resources(androidResources(), m);
       progress(
         tier +
           " · " +

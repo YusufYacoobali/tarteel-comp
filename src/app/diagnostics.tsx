@@ -101,6 +101,18 @@ export default function DiagnosticsScreen() {
             selectedTier: state.tier,
             lastSession: last
               ? {
+                  id: last.id,
+                  date: last.date,
+                  mode: last.mode,
+                  model: last.model,
+                  recordedMs: last.wasRecorded ? last.audioMs : undefined,
+                  evaluatedMs: last.evaluatedMs,
+                  followedRanges: last.ranges,
+                  hints: last.hints,
+                  issues: last.issues.map((issue) => ({
+                    ...issue,
+                    addresses: issue.words.map((id) => locate(id)?.key),
+                  })),
                   interrupted: last.interrupted,
                   passage: last.passage,
                   diagnostics: last.diagnostics,

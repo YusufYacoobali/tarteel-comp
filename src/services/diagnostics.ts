@@ -19,6 +19,15 @@ export type DiagnosticsReport = {
   initMs?: number;
   warmMs?: number;
   audio?: Metrics;
+  samples?: {
+    elapsedMs: number;
+    capturedMs?: number;
+    queueMs?: number;
+    tracking: State | null;
+    word: number | null;
+    resources: Resources | null;
+  }[];
+  checkerEvents?: Issue[];
   tracking: State | null;
   trackingMs: Record<State, number>;
   lastWord: number | null;
@@ -36,9 +45,13 @@ export class Diagnostics {
   private current: State = "acquiring";
   private totals = { acquiring: 0, locked: 0, ambiguous: 0, lost: 0 };
   readonly report: DiagnosticsReport;
-  constructor(tier: Tier) {
+  constructor(
+    tier: Tier,
+    private trace = false,
+  ) {
     this.report = {
       tier,
+      ...(trace && { samples: [], checkerEvents: [] }),
       tracking: null,
       trackingMs: { ...this.totals },
       lastWord: null,
@@ -50,7 +63,21 @@ export class Diagnostics {
       cpuPercentOfOneCore: null,
     };
   }
-  resources(sample: Resources | null) {
+  resources(sample: Resources | null, audio?: Metrics) {
+    const series = this.report.samples;
+    const elapsedMs = Math.max(0, Date.now() - this.initialWall);
+    const last = series?.at(-1);
+    if (series && (!last || elapsedMs - last.elapsedMs >= 9500)) {
+      if (series.length === 360) series.shift();
+      series.push({
+        elapsedMs,
+        capturedMs: audio?.capturedMs,
+        queueMs: audio?.queueMs,
+        tracking: this.report.tracking,
+        word: this.report.lastWord,
+        resources: sample,
+      });
+    }
     if (!sample) return;
     this.report.before ??= sample;
     if (!this.sampleStart) this.sampleStart = Date.now();
@@ -96,6 +123,11 @@ export class Diagnostics {
     }
   }
   confirmed(issue: Issue) {
+    if (this.trace) {
+      const events = this.report.checkerEvents!;
+      if (events.length === 512) events.shift();
+      events.push({ ...issue });
+    }
     if (issue.state === "confirmed")
       this.report.confirmedWarningDelayMs =
         (issue.decisionMs ?? issue.timeMs) - issue.timeMs;

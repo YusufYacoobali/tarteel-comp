@@ -109,7 +109,7 @@ export class Practice {
     private measure = false,
     segmented = false,
   ) {
-    this.diagnostics = new Diagnostics(tier);
+    this.diagnostics = new Diagnostics(tier, measure);
     this.parts =
       segmented && mode === "memorization" ? splitSurahs(passage) : [passage];
   }
@@ -207,9 +207,9 @@ export class Practice {
       this.nativeResources = (
         await import("./android-resources")
       ).androidResources;
-      this.diagnostics.resources(this.nativeResources());
+      this.diagnostics.resources(this.nativeResources(), this.metrics);
       this.resourceTimer = setInterval(
-        () => this.diagnostics.resources(this.nativeResources!()),
+        () => this.diagnostics.resources(this.nativeResources!(), this.metrics),
         10000,
       );
     }
@@ -373,7 +373,7 @@ export class Practice {
         failure ??= e;
       }
       if (this.nativeResources)
-        this.diagnostics.resources(this.nativeResources());
+        this.diagnostics.resources(this.nativeResources(), this.metrics);
       if (this.began) {
         const result = this.summary(
           recording,

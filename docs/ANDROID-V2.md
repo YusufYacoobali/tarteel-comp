@@ -1,0 +1,82 @@
+# Android AI verification · 6 December 2026
+
+The app branch is `v2-android-ai`, based on restoration commit `5b48f78`. It uses Tilawa `2.0.2-tilawah.1` at `f09e97cef70003810adadac9f6db5e7ae41a1fe3`. Both tiers use the on-device ONNX CPU provider. A phone needs a network connection to install its selected model once. [App branch](https://github.com/YusufYacoobali/tarteel-comp/tree/v2-android-ai) · [SDK revision](https://github.com/YusufYacoobali/tilawa-ai/commit/f09e97cef70003810adadac9f6db5e7ae41a1fe3) · [Physical-device acceptance checklist](ANDROID-ACCEPTANCE.md)
+
+## Models and passage support
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Lite release 1 | 24,684,101 | `46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af` |
+| Full release 1 | 67,805,289 | `755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a` |
+| Shared ref-v3 | 8,517,218 | `e99a307aec4fd5d5d5bf8f3ad0d9dcb7f6f92c92f3e98c56a0ece874482d1c37` |
+
+The SDK registry, upstream release manifests and downloaded bytes agreed. The Node filesystem adapter exercised first install, offline reopening, switching, a same-size corrupted model, low disk space, cancellation, redownload, active-model deletion protection and shared-reference retention. The same adapter round-tripped recorded PCM and repaired a journaled partial WAV. The release archive rebuilt from the SDK commit and matched the app's checksum. [Model sources](../src/services/model-registry.ts) · [Lite manifest](https://github.com/yazinsai/tilawa/releases/download/models-v2/tilawa-v2-lite-c16-l128-int8-1.manifest.json) · [Full manifest](https://github.com/yazinsai/tilawa/releases/download/models-v2/tilawa-v2-full-c16-l128-int8-1.manifest.json)
+
+The fork accepts an inclusive ordered pair of WordRefs in addition to its existing single-Surah ayah API. It supplies both bounds to the existing tracker and checker. The research source, synchronization pin, generated SDK, report validators and parity fixtures were updated together. Explicit word range tests check invalid indices, ordering, partial ayahs and cross-Surah starts. Ordinary sessions disable retained acoustic evidence.
+
+## Recognition results
+
+Al-Husary's connected verse recordings and the fork's pinned Ya-Sin WAV were decoded locally. Edited Ya-Sin samples have known edit operations, with approximate cut points inside ayahs. The available material did not include independent teacher annotations for the edits. These results support individual reproducible observations. They do not establish population precision, recall or classification accuracy. No recordings or model weights are redistributed with these reports. [Al-Husary source and upstream license](https://github.com/QuranHub/quran-audio-hafs-husary/tree/b63e1474164a1015ca4a5731f14347229354117e) · [Ya-Sin fixture](https://github.com/YusufYacoobali/tilawa-ai/blob/9ac9e4a01c4424718578d11804b57647273afbb3/web/frontend/e2e/fixtures/multi_036_001_005.wav)
+
+| Genuine or edited input | Lite and Full with production confirmation |
+| --- | --- |
+| Clean Ya-Sin 36:1–5, free and declared | Both ended at 36:5:3 with zero confirmed warnings. |
+| Omitted middle word | Both confirmed an omission at 36:4:2. Both missed the omitted opening word. |
+| Substituted middle word | Both reported an omission at 36:4:2. The location agreed with the edit and the class differed. |
+| Inserted word | Lite confirmed an added word. Full gave no confirmed warning. |
+| Skipped one or multiple ayahs | Both identified a skip at 36:3:1. The app displays the verified location. |
+| Self-correction and endings | The immediate correction still left an added-word warning on both tiers. The delayed case left one on Lite. Neither tier confirmed the deliberately wrong or missing final word. |
+| Partial starting and ending ayahs | The edited partial 36:4:2–36:5:2 fixture finished at 36:5:2 on both tiers with zero confirmed warnings. |
+| Al-Fatihah → Al-Baqarah | Both reached 2:3:8 and followed page 1 to page 2. Inserting the unnumbered Basmala produced a false confirmed skip on both tiers. The numbered Basmala is part of 1:1 in the opening long recording. |
+| Al-Anfal → At-Tawbah, Juz 1 → 2, repeated wording in Ar-Rahman | Both reached 9:2:14, 2:142:21 and 55:18:4 respectively. No confirmed warnings. The Juz fixture crossed pages 27 and 28. |
+
+The unchanged audio produced these recognition errors through the SDK on Linux before any microphone, Android bridge or screen rendering participated. Mapped display addresses were recorded alongside native reference addresses. Separating the acoustic model's contribution from the tracker or checker requires labelled acoustic evidence. **Pause between Surahs** offers an explicit workaround for a recited unnumbered Basmala. It drains audio, flushes the previous checker, pauses the microphone and starts the next checker on the same loaded model. Issue IDs are scoped per segment and their times share a continuous recording timeline. [Boundary runs](verification/v2/) · [Edited audio definitions](../tests/inference/recitation.mjs)
+
+## Memory, tracking and session reuse
+
+Twenty consecutive short sessions per tier in one Node process reused one model instance per tier. Every new session began at zero and ended with zero retained acoustic evidence. With explicit GC after each run, Lite RSS at sessions 1, 5, 10, 15 and 20 was 475, 474, 475, 475 and 477 MiB. Full was 645, 646, 645, 646 and 646 MiB. Final JS heaps were 117 and 116 MiB. These short runs show stable post-session memory on this host. The peak native process size and cold start on a phone need direct measurement. [Per-session measurements](verification/v2/model-reuse.jsonl)
+
+The SDK previously allocated a roughly 77,000-entry word lookup for every session to record legacy evidence gaps. The fork allocates it only when that feature is enabled. Normal ref-v3 sessions have no insertion teacher, release their event subscriptions and discard acoustic evidence. Audio queue capacity, the latency window, and diagnostic history are bounded. Process RSS includes the ONNX allocator, shared libraries and V8 heap reservations. RSS can increase while the live JS heap decreases. The minute samples cannot assign each native allocation to a subsystem or establish the absence of a long-session leak. Before the first tracker lock, the research engine retains onset phonemes for its phrase veto. Prolonged off-target speech is a separate case from these successfully locked recordings.
+
+Developer diagnostics records PSS, cumulative process CPU, battery and thermal status at roughly 10-second intervals for up to 360 samples, and up to 512 recent checker state changes. Microphone exports include the actual model, selected and followed passages, locations, hints, audio/evaluated durations and interruption reason. File comparisons record the PCM source fingerprint and run each tier serially. Capture-to-highlight is measured at JS highlight-event delivery. Presentation on the display and acoustic onset to warning require phone observations.
+
+## Capture, revelation and Quran integrity
+
+The Android capture ring holds six seconds of PCM16. Two acknowledged bridge blocks can be in flight. The JS queue admits up to eight seconds shared by sequential inference and recording consumers. Stop drains accepted frames and writes, flushes the SDK, saves the summary and releases the session. The capture tests cover ordering, delayed inference, early acknowledgement, missing frames, a failed consumer, stopping, cleanup and late packets. The saved history distinguishes evaluated time from recorded time. A 15-second journal limits loss of metadata after process death.
+
+The reader reveals a mapped word after a reliable, non-held observation. Mapped split and joined tokens have explicit tests. The code handles later confirmed omissions and separate manual hints. The original 847 pages, 10,769 ayah lines, 6,236 ayahs and 83,668 display tokens passed deterministic import validation with zero unresolved mappings. Chromium at 393 × 852 checked every page's printed line and word boxes. A touch test held the incoming page partly on screen and inspected 15 hidden words in each run. All retained their original printed widths and text with transparent colour, accessibility exclusion and selection blocking. Cancellation returned to page 1 and release settled on page 2 in ivory, dark with roomier reading, and white with reduced motion. [Gesture regression](../tests/conceal-swipe.py) · [Validation manifest](../src/data/generated/manifest.json)
+
+## Reproducing the checks
+
+Use Node 24 and npm 11. Install the Android platform and NDK selected by Expo SDK 58, connect a phone with USB debugging enabled, and run the Android release command. The optional Linux source-build script accepts an ABI and a build variant when React Native's binary repository is unreachable.
+
+```sh
+git clone --branch v2-android-ai https://github.com/YusufYacoobali/tarteel-comp.git
+cd tarteel-comp
+npm ci
+npm run verify
+npx expo run:android --variant release
+```
+
+To repeat the Linux checks, install FFmpeg and use the following from the same checkout. The online steps verify the model checksums and the upstream Git blob IDs for the Al-Husary verses. Browser and import checks additionally require Chromium, Playwright and Pillow 13 with RAQM.
+
+```sh
+bash scripts/inference-fixtures.sh /tmp/tilawah-fixtures
+python tests/inference/husary-fixtures.py /tmp/tilawah-fixtures
+npm ci --prefix tests/inference
+for tier in lite full; do
+  for policy in default next-word; do
+    TILAWAH_TIER="$tier" TILAWAH_CONFIRM="$policy" node tests/inference/recitation.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/multi_036_001_005.wav
+  done
+  node tests/inference/boundaries.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures "$tier"
+  node tests/inference/endurance.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/husary.flac "$tier" 1800
+  node tests/inference/endurance.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/husary.flac "$tier" 600 1800
+done
+node --expose-gc tests/inference/reuse.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/multi_036_001_005.wav
+node tests/inference/endurance.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/husary.flac lite 3300 0 1:1:1-2:130:1
+python scripts/import-mushaf.py --check
+```
+
+## Distribution rights
+
+The pinned IndoPak text and font retain the upstream credits and notice. The restoration recorded QUL's licensing status as unconfirmed for the exact Taj Company layout. The QUL catalogue endpoint was unavailable from the verification environment on 6 December. The font notice describes conditions on credit, sale and alteration. Permission for store or commercial distribution of this exact edition remains unresolved. [Source inventory and existing rights audit](RESTORATION.md) · [Font notice](../assets/fonts/NOTICE.txt) · [QUL edition 313](https://qul.tarteel.ai/resources/mushaf-layout/313)
