@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-03",
+  "scope": "Public source and annotation metadata only; no audio downloaded or model trained",
+  "commercial_approval_granted": false,
+  "sources": [
+    {
+      "id": "everyayah",
+      "url": "https://huggingface.co/datasets/tarteel-ai/everyayah",
+      "revision": "6ea510862d64f59e555a4a8363eebc0f415621df",
+      "metadata_evidence": "work/rights-evidence/2026-10-03/tarteel-ai--everyayah.json",
+      "metadata_sha256": "03f248048430afbbf19a11894f1d323b1cf1705f7235857d68a9e5be478a3cc1",
+      "findings": [
+        "Repository metadata has no licence declaration and lists no licence file.",
+        "Published metadata reports 117190597305 download bytes and 311210584610.23804 dataset bytes; neither is a measured local corpus size."
+      ],
+      "next_evidence": ["Per-recording rights from the reciter/producer or an authorised licensor", "Verbatim transcript and speaker/session/duplicate review"],
+      "eligible_for_training": false
+    },
+    {
+      "id": "ikhlas",
+      "url": "https://data.mendeley.com/datasets/sxtmmr6mvk/1",
+      "version": "10.17632/sxtmmr6mvk.1",
+      "findings": [
+        "Original release declares CC BY 4.0 and describes both Google Forms and Quran website collection.",
+        "One-surah coverage cannot support whole-Quran recognition claims.",
+        "The derivative azizbekphd/ikhlas_recitations card declares MIT and describes 25 phoneme labels. That is not a replacement permission grant for original recordings or a validated lexical mistake benchmark."
+      ],
+      "derivative_metadata_evidence": "work/rights-evidence/2026-10-03/azizbekphd--ikhlas_recitations.json",
+      "derivative_metadata_sha256": "4b71e27490ca0596168ffbed9e208481201f558bb83492b7ac44006762271049",
+      "derivative_revision": "c0533ad32387a71e37231cc527fd5781bbc8b420",
+      "next_evidence": ["Identify volunteer-origin versus website-origin audio and confirm applicable commercial permission", "Reconcile annotation schemes against original files without executing third-party dataset loader scripts", "Qualified independent verbatim and word-error annotations"],
+      "eligible_for_training": false
+    },
+    {
+      "id": "retasy",
+      "url": "https://huggingface.co/datasets/RetaSy/quranic_audio_dataset",
+      "revision": "b1fcc39cbc045f367bb07e39025a0e3aaeabf34f",
+      "metadata_evidence": "work/rights-evidence/2026-10-03/RetaSy--quranic_audio_dataset.json",
+      "metadata_sha256": "e0d82d83fb67d5f4683612c6af9e23d608c092502cd6012828f3afdbfeafd0fd",
+      "findings": [
+        "No licence declaration or licence file in checked repository metadata.",
+        "Aya denotes the intended verse. Classification includes incomplete, multiple-verse, wrong-verse and non-recitation examples; Aya must never be copied into spoken_text automatically.",
+        "golden indicates expert classification, not an independently checked verbatim transcript.",
+        "Unknown speaker IDs are visible in the public card and cannot enter the principal independent benchmark."
+      ],
+      "next_evidence": ["Commercial audio and annotation permission covering contributor recordings", "Human transcription of actual speech, including omissions/repetitions/repairs", "Reviewed global speaker identities and recording-session groups"],
+      "eligible_for_training": false
+    },
+    {
+      "id": "tadabur",
+      "url": "https://huggingface.co/datasets/FaisaI/tadabur",
+      "revision": "3947e2953a34ab769e37bb6a6a5887c6c0bbf3ac",
+      "metadata_evidence": "work/rights-evidence/2026-10-03/FaisaI--tadabur.json",
+      "metadata_sha256": "c4b3b853d8c1453cdb467ddd7d3ade4396b2882eee523ada455ad978e9a37652",
+      "findings": [
+        "Dataset card metadata explicitly declares cc-by-nc-4.0.",
+        "The project page describes WhisperX alignment and ASR filtering. These published annotations do not meet the no-pretrained-generated-labels rule.",
+        "Project page reports 113 surahs excluding Al-Fatiha."
+      ],
+      "annotation_source": "https://fherran.github.io/tadabur/",
+      "next_evidence": ["Separate suitable commercial permission for underlying recordings", "Independent human labels instead of supplied machine-derived annotations"],
+      "eligible_for_training": false
+    }
+  ],
+  "local_training_blockers": {
+    "approved_sources": 0,
+    "free_gib_at_check": 17.215572357177734,
+    "minimum_free_gib": 100,
+    "gpu_memory_mib": 6144,
+    "driver_version": "512.74",
+    "available_runtime": "Windows Python 3.12.14, CPU-only torch 2.14.0; no NeMo or torchaudio",
+    "running_training_process_found": false,
+    "note": "Point-in-time checks, not a monitor or completed hardware feasibility test"
+  }
+}

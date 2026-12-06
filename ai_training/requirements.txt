@@ -1,0 +1,11 @@
+# Isolated WSL2 Python 3.12 environment. Install PyTorch from requirements-cuda.txt first.
+# NeMo release v3.0.0, commit fd6a877539710e2b98f28c43272ff81312f83417.
+-c requirements-linux.lock.txt
+nemo_toolkit[asr]==3.0.0
+sentencepiece==0.2.1
+numpy==2.2.6
+scipy==1.15.3
+soundfile==0.13.1
+tensorboard==2.19.0
+fastapi==0.115.12
+uvicorn[standard]==0.34.3

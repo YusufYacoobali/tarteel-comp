@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Tilawah: Quran AI",
+    "slug": "tilawah",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "tilawah",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "com.tilawah.app" },
+    "android": {
+      "package": "com.tilawah.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "name": "Tilawah: Quran AI",
+      "shortName": "Tilawah",
+      "output": "static",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F9F7F1",
+          "image": "./assets/icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "enableBackgroundRecording": false,
+          "microphonePermission": "Allow Tilawah: Quran AI to record your recitation on this device.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

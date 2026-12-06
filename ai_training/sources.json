@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {"id": "everyayah", "status": "unresolved", "commercial_training": false, "url": "https://huggingface.co/datasets/tarteel-ai/everyayah", "reason": "Individual recording licences undocumented; checked repository metadata declares no licence. Published archive also exceeds this laptop's current free storage."},
+    {"id": "ikhlas", "status": "unresolved", "commercial_training": false, "url": "https://data.mendeley.com/datasets/sxtmmr6mvk/1", "declared_license": "CC-BY-4.0", "reason": "Original publisher declares CC BY 4.0 but combines volunteer and third-party website audio. Per-recording provenance/permission, independent verbatim transcripts and annotation mapping remain unresolved. The derivative phoneme dataset's MIT tag does not replace original audio rights."},
+    {"id": "retasy", "status": "unresolved", "commercial_training": false, "url": "https://huggingface.co/datasets/RetaSy/quranic_audio_dataset", "reason": "No licence declaration or licence file in checked repository metadata. Aya is the intended verse, not verified spoken text; expert/crowd classification labels do not establish verbatim transcripts or word-error locations."},
+    {"id": "tadabur", "status": "excluded", "commercial_training": false, "url": "https://huggingface.co/datasets/FaisaI/tadabur", "declared_license": "CC-BY-NC-4.0", "reason": "Dataset metadata explicitly declares a noncommercial licence. Inclusion requires separate suitable commercial permission for underlying recordings. Published WhisperX/ASR-derived annotations are also ineligible as training labels under this project's policy."}
+  ]
+}

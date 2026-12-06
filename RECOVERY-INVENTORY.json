@@ -1,0 +1,338 @@
+{
+  "method": "Replay literal source patches from saved project session as data, without running historical commands. Restore two editor revisions when present.",
+  "patch_inputs": 263,
+  "counts": {
+    "added": 45,
+    "updated": 138,
+    "editor history": 2
+  },
+  "recovered_files": {
+    "ai_training/__init__.py": "b155d93c503b84ecb5eaad996a97f47c19d68167518f2f9ad2a179cdae01d6d5",
+    "ai_training/configs/small.json": "7a8e6a8f6fe71ed3ae93474ef643a1d782f30119c5e1a9bf8976cf87e5957a94",
+    "ai_training/configs/large.json": "1ec83df7606d8b9a8a85829848840556e4d933ecf24175b35bda667605d190dd",
+    "ai_training/configs/shared.json": "b5af61c767878b8c60488fd0a3ef3ffcabdf0cf6505aff7408a02b376e8c44df",
+    "ai_training/sources.json": "56e9cbdb5387f84a26f4781513943ffe90c03d6e8174c5e04449a5f698485855",
+    "ai_training/core.py": "5531a158b0f2c40761d2411cbe32315f24596917504b5ec6ada63775644b1b90",
+    "ai_training/data.py": "91b4ef7a8fe4e795d63d3df4b125f6010dfe2026782d5f544b83765c81a1cc47",
+    "ai_training/model.py": "9510f74126b5316a4f29feaf85f166b49a9332d34b3a0fc4f4f4eba9aa312669",
+    "ai_training/provenance.py": "65abe3ae5bb117122a53e868b1f765c73f4fc65bac2f5e5426bd9f75d19b2508",
+    "ai_training/metrics.py": "b7a30c6d56292c52ea892d0e78e1bcdc5883a37a60e7a5de4c16f9610ca32b55",
+    "ai_training/training.py": "f52048ed9b33aa3db58e44808d20f04909e83020e55878ed3147335e4fceea77",
+    "ai_training/artifacts.py": "8b7a2b7b3cb4a4f7b428aaae9bfceca4d1277d19590375345300a23c62ec9546",
+    "ai_training/streaming.py": "642868b87acee2fa9d93008c5b049572be18963e7294a99b85bd1f4137a56f43",
+    "ai_training/protocol.py": "90b3074f4caf18638f445cdfd495c0aa5b357646c80bd6b07a6d5f3d26ad3fb2",
+    "ai_training/server.py": "b0506d986dc3426e778afcb4cccbda24f620b8dd55ec561954912b57a500a48b",
+    "ai_training/__main__.py": "107a0d2dd5c497aedce9d18e41690496caf865ba7cce52ffae46ab11d9d497d4",
+    "src/services/scratch-recitation-engine.ts": "f3fa7476e31aae298825766afc4175866d9c7a0f5afa6458e028f858bd8fef3d",
+    "ai_training/release.py": "165e08ae51b34841380326d1166bf1ec5d7872d040553dd7171b30531a4b7052",
+    "ai_training/requirements.txt": "f1e03f8fc4df3bb39ddf386f19e2eb12ba854afaeebad55e6f6f19a7f137aa17",
+    "ai_training/requirements-cuda.txt": "08e98d5d5c724877ab7db0a3cd33c9c13b3a6c944e1081a14e06928b56152512",
+    "ai_training/NOTICE.md": "348386748883677215f456600b18d11a636dac359e202893375c9b28c01f9525",
+    "ai_training/tests/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "ai_training/tests/test_pipeline.py": "5fcd110523873c588a3af83ceecc5a0f1898fa4314024c5e5f0e88b6dc34b0a3",
+    "scripts/verify-scratch-recitation.mjs": "a04aa1b24fe4526d865ec2446303f7ac891e45ee959dc9b3a0a8aab03ebe0fca",
+    "ai_training/tests/test_server.py": "bc9956ac7e3bf63583f149efb9ddd06d0cae006fb7b22ee8988bb91b1ca84434",
+    "ai_training/bootstrap.sh": "0690b79681918e38031a9c6faf04113b7dc4892e7671dcc26f52bdbbaf5704a1",
+    "ai_training/README.md": "48517edb960f3cb67e3d2e4daadb5e1527fe7562428fcbb5e183c964767e042c",
+    "ai_training/integrity.py": "7b07781cf9b98cf313da34c1868cbcf23b700a80ad8b7e0b8c865d910e4401c4",
+    "ai_training/VERIFICATION.md": "181187fce9a6b9b0f06882b8d492d8a78ffbd8246f6f7410a7e898d46275ac08",
+    "ai_training/source-audit.json": "377ecd452e7cf5b27a313880460b8fef7793ddc4d4aeb3b14623859610c26512",
+    "ai_training/download.py": "95a9f4972c9505099a102fe7692ce501dce27e868bd9b6c86e64d2f330b24525",
+    "ai_training/retasy.py": "26b01b22d43efab24ff72701ebf56dc0cdfe8c564e068aff5d8669ea92997a20",
+    "ai_training/setup-linux.sh": "45b313de137c0164fef13c2f30d47a632ca7ab4326534e9611d9faffd1e63bec",
+    "ai_training/tests/test_retasy.py": "2e34379dd7e05e6a970321c7b61a2cc6878d4bca494eeec696c95045e543921e",
+    "ai_training/run-linux.sh": "318cfb60c205b9743c9e94092abccc5cfc4968e867f1e3f5e62a5d4345846143",
+    "ai_training/tests/test_source_snapshot.py": "509f4d324dad6df408044ee8c8bc3bca3d9c8dab9e29f3353c8345e717e24bb1",
+    "ai_training/compare.py": "1529fafadde3dd13626d6432ce82b81ceb7128a4553db995b9c669cc68780a8e",
+    "ai_training/tests/test_compare.py": "f61a6a604558bb1ee18d0f87e159e6cf9ee4d82a560556528569c97475198b09",
+    "src/services/scratch-trial-session.ts": "47b67e66326af2feafe2d01e2c7e182f2df678e594f3cc0ab4c4dfcfb32c3a8f",
+    "src/services/scratch-trial-config.ts": "bb8b86a869fe8f43a53477bf1ebcd92cd5d5e9a3abe60e9980e24d535c849f7e",
+    "src/screens/model-test.tsx": "5e3d06d38f187b9f0fa187b8f73115ae58bb94c2d09f0999b606f9480936f1dc",
+    "src/app/model-test.tsx": "c65d489adf4febbdbd6ba100f645402cb4f0dac72adb5933cf5950a7cde7cadd",
+    "scripts/verify-scratch-trial.mjs": "070281f863d524cee674ace8f3ff74ee29f87a31bc4452037a5e11ace77d9c37",
+    "scripts/connect-scratch-android.ps1": "b2801875b45de2b16067426e206359783d4e09c7a73da3bc268a94f6cf43b017",
+    "scripts/start-scratch-server.ps1": "f783d8f589bd5cb1c5f55af6cbf87f785ce8459f30f7e44be7581c5f36ab903e",
+    "src/services/reader-layout.ts": "643b26650273e2e876c17492fc8a94882d0e3654084f087584d940ab92fb802a",
+    "src/theme.ts": "cca9d191196e8410ef6f3336c3d7abbc49f838930460aa447ef87df4e898d830"
+  },
+  "unapplied_patches": [
+    [
+      369,
+      "Update",
+      "src/services/recitation-engine.ts",
+      "base source missing"
+    ],
+    [
+      376,
+      "Update",
+      ".gitignore",
+      "base source missing"
+    ],
+    [
+      435,
+      "Update",
+      "docs/AI-LISTENER.md",
+      "base source missing"
+    ],
+    [
+      435,
+      "Update",
+      "ai/README.md",
+      "base source missing"
+    ],
+    [
+      435,
+      "Update",
+      "README.md",
+      "base source missing"
+    ],
+    [
+      999,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      1106,
+      "Update",
+      "docs/AI-LISTENER.md",
+      "base source missing"
+    ],
+    [
+      1106,
+      "Update",
+      "README.md",
+      "base source missing"
+    ],
+    [
+      1238,
+      "Update",
+      "metro.config.js",
+      "base source missing"
+    ],
+    [
+      1418,
+      "Update",
+      "docs/VERIFICATION.md",
+      "base source missing"
+    ],
+    [
+      1748,
+      "Update",
+      "docs/VERIFICATION.md",
+      "base source missing"
+    ],
+    [
+      2122,
+      "Update",
+      "docs/VERIFICATION.md",
+      "base source missing"
+    ],
+    [
+      2260,
+      "Update",
+      "ai_training/training.py",
+      "missing or ambiguous context"
+    ],
+    [
+      2271,
+      "Update",
+      "ai_training/training.py",
+      "missing or ambiguous context"
+    ],
+    [
+      2429,
+      "Update",
+      "docs/VERIFICATION.md",
+      "base source missing"
+    ],
+    [
+      2611,
+      "Update",
+      "ai_training/tests/test_compare.py",
+      "missing or ambiguous context"
+    ],
+    [
+      2611,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      5994,
+      "Update",
+      "ai_training/core.py",
+      "missing or ambiguous context"
+    ],
+    [
+      5994,
+      "Update",
+      "ai_training/model.py",
+      "missing or ambiguous context"
+    ],
+    [
+      5994,
+      "Update",
+      "ai_training/__main__.py",
+      "missing or ambiguous context"
+    ],
+    [
+      6898,
+      "Update",
+      "ai_training/VERIFICATION.md",
+      "missing or ambiguous context"
+    ],
+    [
+      7267,
+      "Update",
+      "ai_training/VERIFICATION.md",
+      "missing or ambiguous context"
+    ],
+    [
+      7267,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      8213,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      8213,
+      "Update",
+      "ai_training/VERIFICATION.md",
+      "missing or ambiguous context"
+    ],
+    [
+      8384,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      8384,
+      "Update",
+      "ai_training/VERIFICATION.md",
+      "missing or ambiguous context"
+    ],
+    [
+      9210,
+      "Update",
+      "ai_training/tests/test_batch.py",
+      "base source missing"
+    ],
+    [
+      9451,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      9599,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      9874,
+      "Update",
+      "ai_training/README.md",
+      "missing or ambiguous context"
+    ],
+    [
+      9962,
+      "Update",
+      "src/app/_layout.tsx",
+      "base source missing"
+    ],
+    [
+      9962,
+      "Update",
+      "src/screens/settings.tsx",
+      "base source missing"
+    ],
+    [
+      10097,
+      "Update",
+      "docs/ANDROID-DEVELOPMENT.md",
+      "base source missing"
+    ],
+    [
+      10126,
+      "Update",
+      "docs/ANDROID-DEVELOPMENT.md",
+      "base source missing"
+    ],
+    [
+      10145,
+      "Update",
+      "scripts/verify-scratch-trial.mjs",
+      "missing or ambiguous context"
+    ]
+  ],
+  "additional_source_recovery": {
+    "ai_training/training.py": {
+      "source_record": 2408,
+      "sha256": "c460c0b40313436014c9559aa4695f3c6c28f233855eae1eb124c294c1fc3eba",
+      "repair": true
+    },
+    "ai_training/artifacts.py": {
+      "source_record": 2571,
+      "sha256": "7e74c1467ba8d89091b20d88f30f30c145fd72829c0c927e740b6c0bd95b4df9",
+      "repair": true
+    },
+    "package.json": {
+      "source_record": 18475,
+      "sha256": "582454c778387037fde5ea4044fca5158cad8a6b149736d27f81756c95337cd4",
+      "repair": false
+    },
+    "app.json": {
+      "source_record": 9915,
+      "sha256": "e844bddab913fdbbb2541fd8756691e43995a0caf5eb051b0adf98215681a2ab",
+      "repair": false
+    },
+    "src/services/recognition-result.ts": {
+      "source_record": 37,
+      "sha256": "6f83263a396292387fba09df1b1f99ce31e0bf19d42ed0a1e4ca87417f20a8d6",
+      "repair": false
+    },
+    "src/services/recitation-engine.ts": {
+      "source_record": 9915,
+      "sha256": "3da3b0788f873708bb4cb85c212e0e4bc31a31a11414686966c454453ccd553d",
+      "repair": false
+    },
+    "src/app/_layout.tsx": {
+      "source_record": 9915,
+      "sha256": "5be59005e545d23967a11a08de221a6b8ed3f6129c6efebf32520506e24764f2",
+      "repair": false
+    },
+    "src/app/settings.tsx": {
+      "source_record": 9915,
+      "sha256": "f598c3f9ebf1ea53ccef3ad6b76f516162ae7c00a9405a6f99d5092c31663693",
+      "repair": false
+    },
+    "src/components/ui.tsx": {
+      "source_record": 9928,
+      "sha256": "7345cb482fa4ee3c38775aaaab77e482db7df5280a6749e3bcb62919d479eb0b",
+      "repair": false
+    },
+    "src/screens/settings.tsx": {
+      "source_record": 9943,
+      "sha256": "dea8948b12d200a7caea597f80006df6175f3e35082896ed7090e0af56230f75",
+      "repair": false
+    },
+    "src/theme.ts": {
+      "source_record": 9943,
+      "sha256": "1c903baddfa401a71bdf9fae9bcea4c1503828380f2c76983aabf6679b03d32d",
+      "repair": true
+    },
+    "modules/quran-audio-stream/android/src/main/java/expo/modules/quranaudiostream/QuranAudioStreamModule.kt": {
+      "source_record": 9943,
+      "sha256": "89a8c6d6eceebaa731e303d0463f8aba71927a91d7ca384dbde8e486f1eb585d",
+      "repair": false
+    }
+  }
+}

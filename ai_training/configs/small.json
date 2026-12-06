@@ -1,0 +1,8 @@
+{
+  "name": "small",
+  "role": "development-debug",
+  "nominal_parameters": 14000000,
+  "encoder": {"n_layers": 16, "d_model": 176, "n_heads": 4, "subsampling_conv_channels": 256},
+  "seed": 1729,
+  "weight_decay": 0.0
+}

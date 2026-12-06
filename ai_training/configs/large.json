@@ -1,0 +1,8 @@
+{
+  "name": "large",
+  "role": "production-candidate",
+  "nominal_parameters": 120000000,
+  "encoder": {"n_layers": 18, "d_model": 512, "n_heads": 8, "subsampling_conv_channels": 256},
+  "seed": 2718,
+  "weight_decay": 0.001
+}
