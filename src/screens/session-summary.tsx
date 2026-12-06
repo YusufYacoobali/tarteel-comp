@@ -114,7 +114,8 @@ export default function Summary() {
       {!!corrected.length && (
         <Label>
           {corrected.length}{" "}
-          {corrected.length === 1 ? "self-correction" : "self-corrections"}
+          {corrected.length === 1 ? "resolved issue" : "resolved issues"} ·
+          self-corrections and recovered skips
         </Label>
       )}
       {s.model && (

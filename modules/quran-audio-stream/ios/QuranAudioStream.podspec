@@ -10,4 +10,6 @@ Pod::Spec.new do |s|
   s.source_files = '*.swift'
   s.dependency 'ExpoModulesCore'
   s.static_framework = true
+  s.swift_version = '5.9'
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
 end

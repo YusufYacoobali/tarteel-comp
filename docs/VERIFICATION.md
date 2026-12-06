@@ -6,10 +6,10 @@
 | --- | --- | --- |
 | Rebuild SDK | Passed | An independent fetch of fork revision 9ac9e4a0, clean install and pack produced the committed SHA-256 `ac1a122491f2fdc47b91085b9ceccc7892b3fbc1cce44a1ce8d3b39c0f1b8f74`. |
 | Full Quran regeneration | Passed | All pinned inputs, font and ref-v3 passed SHA-256 verification. Regeneration reproduced every output file, 847 pages, 10,995 rows and all 6,236 ayahs. Unresolved mapping count was zero. |
-| Application regression suite | Passed | TypeScript, ESLint and 12 tests. Every one of 83,668 display tokens round-tripped to its page and line. Every one of 77,433 reference words mapped to spoken text in its own ayah. Tests also covered all navigation indexes, checker lifecycles, holds, manual practice, late PCM, final drain, corrupt preferences, 15,000 bookmarks and over 2,000 sessions. |
+| Application regression suite | Passed | A clean locked npm install, TypeScript, ESLint and 13 tests. Every one of 83,668 display tokens round-tripped to its page and line. Every one of 77,433 reference words mapped to spoken text in its own ayah. Tests also covered all navigation indexes, checker lifecycles, holds, playback timestamps for delayed checker decisions, manual practice, late PCM, final drain, corrupt preferences, 15,000 bookmarks and over 2,000 sessions. |
 | Visual review and interaction | Passed on Chromium at 393 × 852 and 320 × 640 | Inspected actual rendered pages including 1, 3, 100, 808 and 847. Automated checks measured the word boxes, limited the mounted page window to three and checked for clipped words. On page 808, all three themes and conceal, word reveal and peek retained the same geometry. The narrower run enabled animations. Adjacent page turns worked with the browser set offline. Roomier reading, resetting a passage, saving hints and reopening a saved page and bookmark passed. |
 | File installer and local recording | Passed with an actual temporary filesystem and an Expo filesystem test adapter | Used the genuine model and reference. Verified insufficient space, partial-file cleanup on cancel, successful retry, network-free cache validation, same-size corruption repair, deletion, WAV header, normalised PCM conversion and empty recording cleanup. OS-native download, playback, permission prompts and backup exclusion require separate mobile checks. |
-| Android and iOS project generation | Passed | Expo SDK 58 generated both native projects. The Android Kotlin PCM module compiled against the selected SDK. |
+| Android and iOS project generation | Passed | Expo SDK 58 generated both native projects, including in a fresh checkout. The Android Kotlin PCM module compiled against the selected SDK. Apple autolinking resolved the local pod and Swift class QuranAudioStreamModule. |
 | Metro and Hermes compilation | Passed | Expo exported web and both native platforms. Both mobile bundles compiled to Hermes bytecode with the pinned SDK and its ESM/JSON dependencies. |
 
 [Opening page](verification/opening.png) · [Dense page in dark mode](verification/page-808-dark.png) · [Same page concealed](verification/page-808-concealed.png)
@@ -27,11 +27,14 @@ The pinned test is the fork’s 28.6004-second recording of Ya-Sin 36:1–5, mon
 | Repeat of 36:3 | Reached 36:5:3 with zero confirmed mistakes. |
 | Insert the one word of 36:1 before 36:4 | Confirmed an added word at 36:4:1. |
 | Remove the single opening word of 36:1 | Missed the omission. Reached 36:5:3. |
+| Remove the middle word of 36:4 after the tracker had locked | Confirmed an omitted word at 36:4:2. |
+| Replace that middle word with the single-word clip | Confirmed an omission at 36:4:2. The substitution class was missed. |
+| Insert the single-word clip and resume at the intended middle word | Reached 36:5:3 with no checker events. |
 | Substitute the one-word clip for the opening of 36:4 | Confirmed an omission at 36:4:1. The intended substitution class was missed. |
 | Jump from 36:2 to 36:5 | Confirmed a skipped passage anchored at 36:3:1. Other provisional events ended resolved or uncertain. |
 | Begin 36:5 early and immediately restart 36:4 | Confirmed an addition at 36:4:1. A self-correction was not recognised in this edit. |
 
-The desktop clean runs took 8.30 seconds in free mode and 6.52 seconds in declared mode, corresponding to real-time factors of 0.29 and 0.23 on this shared Linux host. The emulator and builds were active concurrently. These timings describe the desktop SDK pipeline. The app retains the SDK’s default checker policy. Production feedback uses confirmed events, keeps hints separate and never calculates an accuracy percentage. [Full events, states and timings](verification/node-lite.jsonl)
+The desktop clean runs took 8.30 seconds in free mode and 6.52 seconds in declared mode, corresponding to real-time factors of 0.29 and 0.23 on this shared Linux host. The emulator and builds were active concurrently. These timings describe the desktop SDK pipeline. The app retains the SDK’s default checker policy. Recording review seeks to the first checker evidence for an occurrence and retains the later decision time separately. Production feedback uses confirmed events, keeps hints separate and never calculates an accuracy percentage. [Full events, states and timings](verification/node-lite.jsonl)
 
 ## Native execution and release gates
 

@@ -1,3 +1,4 @@
+import { updateIssue } from "./engine-events";
 import { locate, verses } from "./quran-repository";
 import type {
   RecitationEngine,
@@ -67,10 +68,8 @@ export class Practice {
       this.reference = e.reference;
     }
     if (e.type === "checker") {
-      const prior = this.issues.get(e.issue.id);
-      if (prior && prior.state === "confirmed" && e.issue.state === "resolved")
-        this.issues.set(e.issue.id, { ...e.issue, timeMs: prior.timeMs });
-      else this.issues.set(e.issue.id, e.issue);
+      const issue = updateIssue(this.issues.get(e.issue.id), e.issue);
+      this.issues.set(issue.id, issue);
     }
     if (e.type === "position" && e.words.length) {
       const first = e.words[0],
@@ -146,7 +145,12 @@ export class Practice {
       } catch (e) {
         failure ??= e;
       }
-      const recording = await this.writer?.finish();
+      let recording: string | undefined;
+      try {
+        recording = await this.writer?.finish();
+      } catch (error) {
+        failure ??= error;
+      }
       if (this.began) {
         const first = this.ranges[0]?.first ?? this.passage.first;
         const passage =

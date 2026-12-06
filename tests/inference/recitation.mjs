@@ -30,6 +30,10 @@ const ayahs = cuts
   );
 const [one, two, three, four, five] = ayahs;
 const silence = new Float32Array(4 * sampleRate);
+// Interior edits exercise an established lock. These within-ayah cut times are approximate.
+const lead = four.subarray(0, Math.round(0.75 * sampleRate));
+const rest = four.subarray(Math.round(2.05 * sampleRate));
+const fromSecond = four.subarray(lead.length);
 const cases = [
   ["clean-free", null, ayahs],
   ["clean-declared", 1, ayahs],
@@ -49,8 +53,20 @@ const cases = [
     1,
     [one, two, three, five.subarray(0, Math.round(2 * sampleRate)), four, five],
   ],
+  ["middle-omission", 1, [one, two, three, lead, rest, five]],
+  ["middle-substitution", 1, [one, two, three, lead, one, rest, five]],
+  ["middle-restart", 1, [one, two, three, lead, one, fromSecond, five]],
   ["short-fragment", null, [one.subarray(0, Math.round(0.2 * sampleRate))]],
 ];
+const selection = process.argv.slice(4);
+for (const name of selection)
+  assert.ok(
+    cases.some((c) => c[0] === name),
+    "Unknown fixture case " + name,
+  );
+const selected = selection.length
+  ? cases.filter((c) => selection.includes(c[0]))
+  : cases;
 const engine = await createTilawa({
   tier: "lite",
   models: "v2",
@@ -59,7 +75,7 @@ const engine = await createTilawa({
   recordEvidence: false,
 });
 try {
-  for (const [name, declared, parts] of cases) {
+  for (const [name, declared, parts] of selected) {
     const s = declared
       ? engine.startMemorization({ surah: 36, fromAyah: 1, toAyah: 5 })
       : engine.startFreeRecitation();

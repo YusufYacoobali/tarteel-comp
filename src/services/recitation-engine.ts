@@ -15,7 +15,9 @@ export type Issue = {
   kind: MistakeClass;
   state: "suspected" | "confirmed" | "resolved" | "uncertain";
   words: number[];
+  /** First checker evidence on the captured audio timeline. */
   timeMs: number;
+  decisionMs?: number;
 };
 export type Tracking =
   | "Finding your place"

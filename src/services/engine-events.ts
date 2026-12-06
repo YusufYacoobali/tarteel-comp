@@ -1,5 +1,5 @@
 import type { EngineEvent } from "@tilawa/core";
-import type { RecitationEvent, MistakeClass } from "./recitation-engine";
+import type { RecitationEvent, MistakeClass, Issue } from "./recitation-engine";
 import { mapReference } from "./quran-repository";
 const supported = new Set([
   "wrong_word",
@@ -43,5 +43,14 @@ export function translate(
       words,
       timeMs: event.timeMs,
     },
+  };
+}
+
+// Confirmation can arrive several seconds after the initial word evidence.
+export function updateIssue(previous: Issue | undefined, next: Issue): Issue {
+  return {
+    ...next,
+    timeMs: previous?.timeMs ?? next.timeMs,
+    decisionMs: next.timeMs,
   };
 }

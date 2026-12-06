@@ -68,19 +68,22 @@ export class RecordingWriter {
   }
   async finish() {
     try {
-      if (this.frames) {
-        this.handle.offset = 0;
-        await this.handle.writeBytes(wavHeader(this.rate, this.frames));
+      try {
+        if (this.frames) {
+          this.handle.offset = 0;
+          await this.handle.writeBytes(wavHeader(this.rate, this.frames));
+        }
+      } finally {
+        this.handle.close();
       }
+      if (!this.frames) return undefined;
+      const target = recordingFile(this.id + ".wav");
+      await this.file.move(target);
+      return target.name;
     } finally {
-      this.handle.close();
+      // Expo updates a File's URI after moving it. Only remove the unfinished source.
+      if (this.file.name.endsWith(".part") && this.file.exists)
+        this.file.delete();
     }
-    if (!this.frames) {
-      this.file.delete();
-      return undefined;
-    }
-    const target = recordingFile(this.id + ".wav");
-    await this.file.move(target);
-    return target.name;
   }
 }

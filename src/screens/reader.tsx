@@ -285,7 +285,12 @@ export default function Reader() {
         if (live.current)
           setStatus(label + " · " + (n / 1e6).toFixed(1) + " / 33.2 MB");
       });
-      if (live.current && !finishing.current) {
+      if (
+        live.current &&
+        focused.current &&
+        active.current === session &&
+        !finishing.current
+      ) {
         setReady(true);
         setStatus(
           chosen === "manual"
@@ -296,13 +301,20 @@ export default function Reader() {
         );
       }
     } catch (e) {
-      if (!finishing.current) {
-        setError(String(e));
+      if (!finishing.current && active.current === session) {
         await stop(false);
+        if (!live.current || !focused.current) return;
+        setError(e instanceof Error ? e.message : String(e));
+        if (chosen === "free" || chosen === "memorization") {
+          setNextMode(chosen);
+          setRange(p);
+          setPanel("model");
+        }
       }
     }
   }
   async function choose(chosen: Mode) {
+    setError("");
     try {
       const p =
         chosen === "manual" || chosen === "memorization"
@@ -682,6 +694,7 @@ export default function Reader() {
             <View style={shared.row}>
               <Label style={{ flex: 1 }}>Save a local recording</Label>
               <Switch
+                accessibilityLabel="Save a local recording"
                 value={state.saveAudio}
                 onValueChange={(saveAudio) => update({ saveAudio })}
               />
@@ -691,7 +704,11 @@ export default function Reader() {
                 void start(nextMode, range ?? pageRange(state.page))
               }
             >
-              {cached ? "Start listening" : "Download and listen"}
+              {error
+                ? "Retry setup"
+                : cached
+                  ? "Start listening"
+                  : "Download and listen"}
             </Action>
           </>
         )}

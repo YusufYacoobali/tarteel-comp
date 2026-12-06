@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { translate } from "../src/services/engine-events";
+import { translate, updateIssue } from "../src/services/engine-events";
 import { Practice } from "../src/services/practice";
 import { readSession, preferences, parse } from "../src/services/storage";
 import { revisionItems, statistics } from "../src/services/activity";
@@ -175,4 +175,28 @@ test("Revision and daily recorded time survive audio deletion and exclude uncert
   assert.equal(item.session, s.id);
   assert.equal(item.timeMs, 3000);
   assert.deepEqual(revisionItems(history, { "1:1": today.getTime() }), []);
+});
+
+test("A delayed mistake decision keeps the first evidence timestamp for recording replay", () => {
+  const suspected: Issue = {
+    id: "i/1",
+    kind: "omitted_word",
+    state: "suspected",
+    words: [1],
+    timeMs: 1200,
+  };
+  const confirmed = updateIssue(suspected, {
+    ...suspected,
+    state: "confirmed",
+    timeMs: 6200,
+  });
+  assert.equal(confirmed.timeMs, 1200);
+  assert.equal(confirmed.decisionMs, 6200);
+  const resolved = updateIssue(confirmed, {
+    ...suspected,
+    state: "resolved",
+    timeMs: 7100,
+  });
+  assert.equal(resolved.timeMs, 1200);
+  assert.equal(resolved.state, "resolved");
 });

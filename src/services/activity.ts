@@ -1,3 +1,4 @@
+import { locate } from "./quran-repository";
 import type { PracticeSession } from "./recitation-engine";
 export const modeLabel = {
   manual: "Manual practice",
@@ -5,7 +6,6 @@ export const modeLabel = {
   free: "Free recitation",
   recording: "Recording",
 } as const;
-import { locate } from "./quran-repository";
 export function duration(ms: number) {
   const sec = Math.floor(ms / 1000);
   return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
