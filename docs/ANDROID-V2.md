@@ -36,6 +36,19 @@ The unchanged audio produced these recognition errors through the SDK on Linux b
 
 Across the 22 edited and clean Ya-Sin cases, Lite with default confirmation left eight confirmed issues and Full left six. With next-word confirmation Lite's added-word warning after the insertion moved from 2,640 ms to 120 ms after first checker evidence. Its delayed-correction warning moved from 2,680 ms to 160 ms. For the immediate self-correction both tiers produced an earlier warning which remained outstanding. On both tiers the multi-ayah skip was then labelled a wrong word. Opening omissions and missing endings still had no confirmed warning. Across final outstanding issues, median first-evidence-to-confirmation time was 5.10 s on Lite with the default and 4.26 s with next-word. Full measured 6.96 s with both policies. The production setting keeps the SDK default. The WAV test screen exposes next-word confirmation for comparisons. These intervals use the checker's audio timestamps and can include evidence accumulation beyond the nominal 2.5-second policy delay. [Case results for both policies](verification/v2/)
 
+## Continuous recitation on Linux
+
+The 30-minute tests start at Al-Fatihah 1:1. A separate 10-minute test starts at the 30-minute offset in the same Al-Husary recording. Each process fed 100 ms blocks from FFmpeg into a single SDK session, checked the exact decoded frame count and awaited the final flush. All four sessions ended normally with zero retained acoustic evidence. The same host was compiling native code and running other tests. RTF is elapsed processing time divided by audio duration and includes host contention. These are unpaced Node measurements.
+
+| Tier | Audio | Input frames at 16 kHz | Last locked word | Wall time | RTF | RSS at first minute / end / peak |
+| --- | ---: | ---: | --- | ---: | ---: | --- |
+| Lite | 10 min | 9,600,000 | 2:75:13 | 562.8 s | 0.94 | 706 / 756 / 756 MiB |
+| Full | 10 min | 9,600,000 | 2:75:13 | 662.5 s | 1.10 | 604 / 621 / 647 MiB |
+| Lite | 30 min | 28,800,000 | 2:60:13 | 1,160.8 s | 0.64 | 556 / 676 / 676 MiB |
+| Full | 30 min | 28,800,000 | 2:60:13 | 1,687.7 s | 0.94 | 564 / 568 / 587 MiB |
+
+Full exceeded real time in the contended 10-minute run. Lite's 30-minute RSS grew by 120 MiB from the first sample while its used JS heap fell from 246 to 133 MiB. Its final 30-minute RSS was lower than the first sample in the separate 10-minute run. Six-second native and eight-second application buffers bound capture, but this throughput experiment does not measure a phone's queue, startup, heat, battery or screen latency. [Minute-by-minute evidence](verification/v2/)
+
 ## Memory, tracking and session reuse
 
 Twenty consecutive short sessions per tier in one Node process reused one model instance per tier. Every new session began at zero and ended with zero retained acoustic evidence. With explicit GC after each run, Lite RSS at sessions 1, 5, 10, 15 and 20 was 475, 474, 475, 475 and 477 MiB. Full was 645, 646, 645, 646 and 646 MiB. Final JS heaps were 117 and 116 MiB. These short runs show stable post-session memory on this host. The peak native process size and cold start on a phone need direct measurement. [Per-session measurements](verification/v2/model-reuse.jsonl)
