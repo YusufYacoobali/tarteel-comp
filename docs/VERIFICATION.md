@@ -45,6 +45,8 @@ Process resident memory measured 568.5 MiB at the first sample, reached 666.2 Mi
 
 ## Native execution and release gates
 
+The Hermes libraries shipped in the x86_64 APK ran a separate bytecode check inside Android ART on API 31. Three signed 64-bit integers survived a BigInt64Array buffer round trip, including 9,007,199,254,740,993 and the largest signed int64. The check loads the application’s own Hermes, JSI and fbjni libraries and requires the expected result from JavaScript.
+
 **Android acoustic parity passed.** ONNX Runtime 1.24.3 accepted all 75 inputs and returned 304 finite log probabilities. The largest absolute difference from Node was **0.00000763**, below the test tolerance of 0.01.
 
 The Android native probe uses the official 1.24.3 Android AAR and the exact Lite ONNX model. It captures a real first acoustic window and its recurrent inputs from the matching Node backend, including int64 tensors. The device binary requests the same output head, checks shape and finiteness, and compares every log probability against the captured Node result. This covers the acoustic backend independently of the React Native adapter, microphone, tracker and checker.
@@ -86,6 +88,9 @@ npx tsx --require ./tests/inference/fs-harness.cjs tests/inference/storage-check
 # One-window native ORT parity. Requires an attached test device, adb and Android NDK r27.
 node tests/inference/probe-input.mjs /tmp/tilawah-fixtures/cache /tmp/tilawah-fixtures/multi_036_001_005.wav /tmp/tilawah-input.bin
 bash scripts/probe-android.sh "$MODEL" /tmp/tilawah-input.bin
+
+# Exercise signed 64-bit arrays using the Hermes libraries in a locally built APK
+bash scripts/probe-android-hermes.sh android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 For the full native adapter fixture, use a separate test checkout. Set its package entry to `./tests/inference/mobile-entry.js` with `npm pkg set main=./tests/inference/mobile-entry.js` and build a custom native app. Put the pinned WAV in the app’s document directory. In its `tilawa-v2` subdirectory, put the model as `lite-1.onnx` and the reference as `ref-v3.json`. The QA screen runs free and declared sessions through the same native adapter used by the app. It verifies the fixture digest, final display reference, model/reference identification and zero confirmed mistakes. Keep the ordinary production package entry as `expo-router/entry`.
