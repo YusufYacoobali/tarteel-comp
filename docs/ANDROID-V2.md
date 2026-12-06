@@ -10,6 +10,8 @@ The API 31 emulator's x86_64 standalone test APK compiled with the updated Kotli
 
 The Linux source build produced an ARM64 release APK for sideloading (61,945,575 bytes, SHA-256 `1d97f0ed14148f30f78717a27a32fc3ae66b1d37032ae971c0c1ded304b870fe`). Android's signature verifier accepted its v2 signature. The minified APK contains the microphone and ONNX package registrations, the ARM64 ONNX library and the production Hermes bundle. Settings opened in the x86_64 standalone build. First-use HTTPS downloads, live microphone inference on each tier and phone-specific performance are pending physical-device checks. The APK uses a local testing key. [ARM64 release inventory](verification/v2/android-release.json) · [Windows release instructions](../README.md#windows-release-build)
 
+Expo prebuild generated the Windows-specific Gradle setup from a clean Android project. The Windows SDK package for CMake 3.31.6 contains Ninja 1.12.1 with the long-path-aware manifest. The release APK was built on Linux. A native Windows build remains unverified.
+
 ## Models and passage support
 
 | Asset | Bytes | SHA-256 |
