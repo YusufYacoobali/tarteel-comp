@@ -48,6 +48,13 @@ class File {
   delete() {
     fs.unlinkSync(this.path);
   }
+  async digest(algorithm) {
+    if (algorithm !== "SHA-256") throw Error("Unexpected file digest");
+    const digest = require("node:crypto").createHash("sha256");
+    for await (const chunk of fs.createReadStream(this.path))
+      digest.update(chunk);
+    return digest.digest("hex");
+  }
   bytes() {
     return fs.promises.readFile(this.path);
   }

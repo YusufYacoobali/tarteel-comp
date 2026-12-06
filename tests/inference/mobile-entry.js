@@ -3,18 +3,18 @@ import { registerRootComponent } from "expo";
 import { useState } from "react";
 import { Button, ScrollView, Text } from "react-native";
 import { File, Paths } from "expo-file-system";
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
 import { TilawaEngine } from "../../src/services/tilawa-engine";
 import { locate } from "../../src/services/quran-repository";
 
 async function run(report) {
-  const bytes = await new File(Paths.document, "multi_036_001_005.wav").bytes();
+  const fixture = new File(Paths.document, "multi_036_001_005.wav");
+  report("Checking the pinned recording");
   if (
-    bytesToHex(sha256(bytes)) !==
+    (await fixture.digest("SHA-256")) !==
     "016bf3b4df7fd1d85e1c143e8e36a7368f0204ec2dc0c7a12ab3e57f04070302"
   )
     throw Error("Unexpected audio fixture");
+  const bytes = await fixture.bytes();
   const wave = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const rate = wave.getUint32(24, true);
   if (
@@ -39,7 +39,12 @@ async function run(report) {
   for (const declared of [false, true]) {
     const controller = new AbortController();
     report("Preparing " + (declared ? "declared passage" : "free recitation"));
-    const engine = await TilawaEngine.prepare(controller.signal, () => {});
+    const engine = await TilawaEngine.prepare(
+      controller.signal,
+      (bytes, stage) => {
+        console.log("TILAWAH_STAGE " + stage + " " + bytes);
+      },
+    );
     let last,
       model,
       reference,
@@ -67,6 +72,8 @@ async function run(report) {
         for (let j = 0; j < chunk.length; j++)
           chunk[j] = wave.getInt16(offset + (i + j) * 2, true) / 32768;
         await engine.pushAudio(chunk, rate);
+        if (i % (rate * 5) === 0)
+          console.log("TILAWAH_STAGE audio " + i / rate + "s");
       }
       await engine.end();
       const result = {
@@ -79,7 +86,12 @@ async function run(report) {
       };
       report(JSON.stringify(result));
       console.log("TILAWAH_NATIVE_QA " + JSON.stringify(result));
-      if (last !== "36:5:3" || confirmed.size || !model || !reference)
+      if (
+        last !== "36:5:3" ||
+        confirmed.size ||
+        model !== "tilawa-v2-lite-c16-l128-int8@1" ||
+        reference !== "ref-v3"
+      )
         throw Error("Native fixture parity failed");
     } finally {
       await engine.dispose();

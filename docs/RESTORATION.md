@@ -38,7 +38,7 @@ Only `packages/tilawa-core` from **YusufYacoobali/tilawa-ai 2.0.2**, revision `9
 
 The adapter uses Lite and the SDK’s default confirmation policy. It respects tracking holds and accepts a relocation once the SDK locks the observed or declared position. Suspected and uncertain events produce no definitive mark. The checker exposes an anchor for a skipped passage. The app marks that verified word. Exact multi-Surah pages and partial ayahs are available for manual practice. AI memorisation uses whole ayahs within one Surah.
 
-One stream feeds both inference and the optional WAV writer. Model and reference files are checked for exact length and SHA-256 before use, including cached copies. History and preferences use versioned local records. Models and recordings have private filesystem directories. Android disables app backup and the iOS implementation excludes those directories from backup. Microphone use ends on finish, interruption or leaving the reader. No backend accepts audio. The app does not assess Tajweed or pronunciation.
+One stream feeds both inference and the optional WAV writer. Before use, Expo FileSystem checks the length of the model and reference and streams each file through native SHA-256, including cached copies. Verification requires neither WebCrypto nor a model-sized transfer to JavaScript. History and preferences use versioned local records. Models and recordings have private filesystem directories. Android disables app backup and the iOS implementation excludes those directories from backup. Microphone use ends on finish, interruption or leaving the reader. No backend accepts audio. The app does not assess Tajweed or pronunciation.
 
 ## Reproduction
 

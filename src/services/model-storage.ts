@@ -1,6 +1,4 @@
-import { Directory, File, FileMode, Paths } from "expo-file-system";
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
+import { Directory, File, Paths } from "expo-file-system";
 import { excludeFromBackup } from "./private-storage";
 const id = "tilawa-v2-lite-c16-l128-int8";
 export const files = [
@@ -65,21 +63,10 @@ async function valid(
   signal: AbortSignal,
 ) {
   if (!f.exists || f.size !== spec.bytes) return false;
-  const h = f.open(FileMode.ReadOnly),
-    digest = sha256.create();
-  try {
-    let length = 0;
-    while (length < spec.bytes) {
-      cancelled(signal);
-      const part = await h.readBytes(Math.min(512 * 1024, spec.bytes - length));
-      if (!part.length) return false;
-      digest.update(part);
-      length += part.length;
-    }
-    return bytesToHex(digest.digest()) === spec.sha;
-  } finally {
-    h.close();
-  }
+  cancelled(signal);
+  const digest = await f.digest("SHA-256");
+  cancelled(signal);
+  return digest === spec.sha;
 }
 export async function ensureFiles(
   signal: AbortSignal,
