@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Local standalone debug build when React Native's binary Maven host is unavailable.
+# Local standalone Android build when React Native's binary Maven host is unavailable.
 set -euo pipefail
 abi=${1:-arm64-v8a}
 case "$abi" in x86_64|arm64-v8a) ;; *) echo "Supply x86_64 or arm64-v8a"; exit 2;; esac
+variant=${2:-debug}
+case "$variant" in debug) task=assembleDebug ;; release) task=assembleRelease ;; *) echo "Supply debug or release"; exit 2;; esac
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 cache="$root/.data-cache/android-source"
@@ -46,4 +48,4 @@ export TILAWAH_ANDROID_VERIFICATION=1
 export NODE_ENV=production
 export CMAKE_BUILD_PARALLEL_LEVEL=${CMAKE_BUILD_PARALLEL_LEVEL:-2}
 npx expo prebuild --platform android --no-install
-(cd android && ./gradlew -I "$root/scripts/react-native-boost.gradle" :app:assembleDebug "-PreactNativeArchitectures=$abi" --max-workers=2)
+(cd android && ./gradlew -I "$root/scripts/react-native-boost.gradle" ":app:$task" "-PreactNativeArchitectures=$abi" --max-workers=2)

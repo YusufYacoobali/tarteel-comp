@@ -21,6 +21,8 @@ import { fonts } from "@/theme";
 import { Icon, type IconName } from "@/components/icon";
 import { Action, IconButton, Label, Sheet, shared } from "@/components/ui";
 import { Field, Row } from "@/components/fields";
+import { DiagnosticReadings } from "@/components/diagnostic-readings";
+import type { DiagnosticsReport } from "@/services/diagnostics";
 import { Pager } from "@/components/mushaf/pager";
 import {
   adjoiningWord,
@@ -48,7 +50,13 @@ import {
 } from "@/services/memorisation";
 import { downloadSize } from "@/services/model-registry";
 import type { Highlights } from "@/components/mushaf/page";
-type Panel = "practice" | "listen" | "location" | "model" | null;
+type Panel =
+  | "practice"
+  | "listen"
+  | "location"
+  | "model"
+  | "diagnostics"
+  | null;
 function Tool({
   name,
   title,
@@ -123,6 +131,9 @@ export default function Reader() {
     [endWord, setEndWord] = useState("1:1:4"),
     [endPage, setEndPage] = useState("1"),
     [juzInput, setJuzInput] = useState("1");
+  const [segmented, setSegmented] = useState(false),
+    [nextPart, setNextPart] = useState<Passage>(),
+    [readings, setReadings] = useState<DiagnosticsReport>();
   const permissionRequest = useRef<AbortController | null>(null);
   const active = useRef<Practice | null>(null),
     live = useRef(true),
@@ -138,6 +149,15 @@ export default function Reader() {
     );
     return () => clearInterval(timer);
   }, [ready, mode]);
+  useEffect(() => {
+    if (panel !== "diagnostics" || !ready) return;
+    const sample = () => {
+      const p = active.current;
+      if (p) setReadings(p.diagnostics.snapshot(p.metrics));
+    };
+    const timer = setInterval(sample, 1000);
+    return () => clearInterval(timer);
+  }, [panel, ready]);
   useLayoutEffect(() => {
     stateRef.current = state;
     following.current = follow;
@@ -178,6 +198,8 @@ export default function Reader() {
         finishing.current = false;
         if (live.current) {
           setReady(false);
+          setNextPart(undefined);
+          setPanel(null);
           setMode(null);
           setRange(undefined);
           setCurrent([]);
@@ -395,6 +417,7 @@ export default function Reader() {
       saveSession,
       state.tier,
       state.diagnostics,
+      segmented,
     );
     active.current = session;
     try {
@@ -416,6 +439,7 @@ export default function Reader() {
         !finishing.current
       ) {
         setReady(true);
+        setNextPart(session.nextPart);
         setStatus(
           chosen === "manual"
             ? "Manual practice"
@@ -463,7 +487,11 @@ export default function Reader() {
     const result = new Map<number, Issue>();
     for (const issue of memory.issues.values())
       if (issue.state === "confirmed")
-        for (const w of issue.words) result.set(w, issue);
+        for (const w of issue.words) {
+          // A coincident insertion does not clear an outstanding omission at this word.
+          if (!result.has(w) || issue.kind !== "added_word")
+            result.set(w, issue);
+        }
     return result;
   }, [memory.issues]);
   function hint(whole: boolean) {
@@ -552,6 +580,19 @@ export default function Reader() {
               Juz {juzAt(headingWord).id} · Surah {s}
             </Label>
           </Pressable>
+          {ready &&
+            state.diagnostics &&
+            (mode === "memorization" || mode === "free") && (
+              <IconButton
+                name="activity"
+                label="Live AI diagnostics"
+                onPress={() => {
+                  const p = active.current;
+                  if (p) setReadings(p.diagnostics.snapshot(p.metrics));
+                  setPanel("diagnostics");
+                }}
+              />
+            )}
           <IconButton
             name="activity"
             label="Activity and recordings"
@@ -688,6 +729,33 @@ export default function Reader() {
             backgroundColor: colors.barBackground,
           }}
         >
+          {nextPart && ready && (
+            <Tool
+              name="next"
+              title="Next Surah"
+              onPress={async () => {
+                const p = active.current;
+                if (!p) return;
+                try {
+                  await p.nextSurah();
+                  if (p.paused && active.current === p) {
+                    setPaused(true);
+                    setNextPart(p.nextPart);
+                    setGuidance("");
+                    setStatus(
+                      "Paused · resume at " + locate(nextPart.first)!.verse,
+                    );
+                    update({
+                      page: locate(nextPart.first)!.page,
+                      word: nextPart.first,
+                    });
+                  }
+                } catch (e) {
+                  setError(String(e));
+                }
+              }}
+            />
+          )}
           {practice && ready ? (
             <>
               <Tool name="next" title="Word" onPress={() => hint(false)} />
@@ -762,19 +830,24 @@ export default function Reader() {
           setError("");
         }}
         title={
-          panel === "practice"
-            ? "Memorisation"
-            : panel === "location"
-              ? "Reading position"
-              : panel === "model"
-                ? "On-device listening"
-                : "Recitation"
+          panel === "diagnostics"
+            ? "Live AI diagnostics"
+            : panel === "practice"
+              ? "Memorisation"
+              : panel === "location"
+                ? "Reading position"
+                : panel === "model"
+                  ? "On-device listening"
+                  : "Recitation"
         }
       >
         {!!error && (
           <Label accessibilityRole="alert" style={{ color: colors.danger }}>
             {error}
           </Label>
+        )}
+        {panel === "diagnostics" && readings && (
+          <DiagnosticReadings data={readings} />
         )}
         {panel === "practice" && (
           <>
@@ -850,6 +923,24 @@ export default function Reader() {
                 )}
               </>
             )}
+            {Platform.OS !== "web" &&
+              ["Page", "Pages", "Words", "Juz"].includes(scope) && (
+                <View style={shared.row}>
+                  <View style={{ flex: 1 }}>
+                    <Label>Pause between Surahs</Label>
+                    <Label muted>
+                      Tap Next Surah at each boundary. Recite any unnumbered
+                      Basmala while paused, then resume. One recording and
+                      summary span all parts.
+                    </Label>
+                  </View>
+                  <Switch
+                    accessibilityLabel="Pause between Surahs"
+                    value={segmented}
+                    onValueChange={setSegmented}
+                  />
+                </View>
+              )}
             <Action onPress={() => void choose("manual")}>
               Begin manual practice
             </Action>

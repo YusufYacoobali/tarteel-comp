@@ -74,6 +74,14 @@ const cases = [
   ["omitted-ayah", 1, [one, two, four, five]],
   ["repeated-word", 1, [one, two, three, lead, lead, fromSecond, five]],
   ["delayed-correction", 1, [one, two, three, one, silence, four, five]],
+  [
+    "partial-ayah",
+    {
+      from: { surah: 36, ayah: 4, word: 2 },
+      to: { surah: 36, ayah: 5, word: 2 },
+    },
+    [fromSecond, five.subarray(0, Math.round(2.4 * sampleRate))],
+  ],
   ["midway-start", null, [three, four, five]],
   [
     "missing-ending",
@@ -118,7 +126,9 @@ try {
   for (const [name, declared, parts] of selected) {
     const s = declared
       ? engine.startMemorization(
-          { surah: 36, fromAyah: 1, toAyah: 5 },
+          typeof declared === "object"
+            ? declared
+            : { surah: 36, fromAyah: 1, toAyah: 5 },
           nextWord ? { confirm: { after: "next-word" } } : undefined,
         )
       : engine.startFreeRecitation();

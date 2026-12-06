@@ -91,6 +91,21 @@ export function readSession(raw: unknown): PracticeSession | null {
     return null;
   return {
     ...s,
+    diagnostics:
+      record(s.diagnostics) &&
+      record(s.diagnostics.trackingMs) &&
+      ["locked", "ambiguous", "lost", "acquiring"].every((k) =>
+        numeric(
+          (s.diagnostics as { trackingMs: Record<string, unknown> }).trackingMs[
+            k
+          ],
+        ),
+      ) &&
+      (s.diagnostics.tier === "lite" || s.diagnostics.tier === "full")
+        ? s.diagnostics
+        : undefined,
+    interrupted: typeof s.interrupted === "string" ? s.interrupted : undefined,
+    evaluatedMs: numeric(s.evaluatedMs) ? s.evaluatedMs : undefined,
     model: typeof s.model === "string" ? s.model : undefined,
     reference: typeof s.reference === "string" ? s.reference : undefined,
     wasRecorded: s.wasRecorded === true || s.recording === s.id + ".wav",

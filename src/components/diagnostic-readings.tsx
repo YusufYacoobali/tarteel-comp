@@ -2,11 +2,17 @@ import { View } from "react-native";
 import { Label, shared } from "./ui";
 import type { DiagnosticsReport } from "../services/diagnostics";
 function value(n: number | null | undefined, unit = "", digits = 0) {
-  return n == null ? "Unavailable" : n.toFixed(digits) + unit;
+  return typeof n !== "number" || !Number.isFinite(n)
+    ? "Unavailable"
+    : n.toFixed(digits) + unit;
 }
 export function DiagnosticReadings({ data: d }: { data: DiagnosticsReport }) {
   const a = d.audio;
   const rows = [
+    [
+      "Selected / loaded tier",
+      d.tier + " / " + (d.loadedTier ?? "Unavailable"),
+    ],
     ["Model", d.model ?? "Unavailable"],
     [
       "SDK / reference",

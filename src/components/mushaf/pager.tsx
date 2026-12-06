@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useState } from "react";
-import { Animated, PanResponder, View } from "react-native";
+import { Animated, PanResponder, Platform, View } from "react-native";
 import { pageCount } from "@/services/quran-repository";
 import { Page, type Highlights } from "./page";
 import { useReducedMotion } from "@/components/reduced-motion";
@@ -74,7 +74,12 @@ export function Pager(props: Props) {
   );
   return (
     <View
-      style={{ flex: 1, overflow: "hidden", direction: "ltr" }}
+      style={{
+        flex: 1,
+        overflow: "hidden",
+        direction: "ltr",
+        ...(Platform.OS === "web" && { touchAction: "pan-y" }),
+      }}
       onLayout={(e) => {
         const { width: w, height: h } = e.nativeEvent.layout;
         size((old) =>

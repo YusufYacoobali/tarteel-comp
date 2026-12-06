@@ -16,7 +16,11 @@ import {
   sdkBoundary,
   pageRange,
 } from "../src/services/quran-repository";
-import { asDeclared } from "../src/services/practice";
+import {
+  asDeclared,
+  splitSurahs,
+  segmentEvent,
+} from "../src/services/practice";
 import { preferences } from "../src/services/storage";
 import { openWav } from "../src/services/wav-reader";
 import type { Issue } from "../src/services/recitation-engine";
@@ -197,4 +201,33 @@ test("WAV parser rejects a truncated chunk", async () => {
     },
   };
   await assert.rejects(openWav(input), /Truncated/);
+});
+
+test("segmented Surahs retain exact endpoints, audio offsets and independent occurrences", () => {
+  const range = { first: displayWord("1:7:2"), last: displayWord("3:2:2") };
+  const parts = splitSurahs(range);
+  assert.equal(parts.length, 3);
+  assert.equal(parts[0].first, range.first);
+  assert.deepEqual(asDeclared(parts[1])?.from, { surah: 2, ayah: 1, word: 1 });
+  assert.equal(asDeclared(parts[1])?.to.ayah, 286);
+  assert.equal(parts[2].last, range.last);
+  const e = segmentEvent(pos(3), 1, 12500);
+  assert.ok(e.type === "position" && e.evidence.timeMs === 12700);
+  const i = segmentEvent(
+    {
+      type: "checker",
+      issue: {
+        id: "x/1",
+        words: [1],
+        timeMs: 700,
+        kind: "omitted_word",
+        state: "confirmed",
+      },
+    },
+    1,
+    12500,
+  );
+  assert.ok(
+    i.type === "checker" && i.issue.timeMs === 13200 && i.issue.id === "1/x/1",
+  );
 });

@@ -28,17 +28,19 @@ export async function recoverSessions() {
     const s = readSession(parse(await AsyncStorage.getItem(key)));
     if (!s || key !== prefix + s.id) continue;
     const target = "tilawah:session:" + s.id;
-    if (!(await AsyncStorage.getItem(target))) {
+    const existing = readSession(parse(await AsyncStorage.getItem(target)));
+    if (!existing || (!existing.recording && !existing.wasRecorded)) {
       const audio = await restoreRecording(s.id);
+      const recovered = existing ?? s;
       if (audio) {
-        s.recording = audio.name;
-        s.wasRecorded = true;
-        s.audioMs = audio.ms;
-        s.duration = Math.max(s.duration, audio.ms);
+        recovered.recording = audio.name;
+        recovered.wasRecorded = true;
+        recovered.audioMs = audio.ms;
+        recovered.duration = Math.max(recovered.duration, audio.ms);
       }
       await AsyncStorage.setItem(
         target,
-        JSON.stringify({ version: 1, session: s }),
+        JSON.stringify({ version: 1, session: recovered }),
       );
     }
     await AsyncStorage.removeItem(key);

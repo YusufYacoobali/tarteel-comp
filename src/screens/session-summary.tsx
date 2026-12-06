@@ -109,6 +109,7 @@ export default function Summary() {
     { sessions, saveSession, update, setPracticeRequest } = useApp();
   const session = sessions.find((s) => s.id === params.id);
   const [at, seek] = useState({ time: Number(params.at) || 0 }),
+    [shownRanges, setShownRanges] = useState(12),
     [name, setName] = useState(""),
     [sheet, setSheet] = useState<"rename" | "delete" | null>(null),
     [error, setError] = useState("");
@@ -247,10 +248,20 @@ export default function Summary() {
             </Label>
           )}
           {s.ranges.length > 0 && (
-            <Label muted>
-              Followed passages ·{" "}
-              {s.ranges.map((r) => passageName(r.first, r.last)).join(", ")}
-            </Label>
+            <View>
+              <Label muted>
+                Followed passages ·{" "}
+                {s.ranges
+                  .slice(0, shownRanges)
+                  .map((r) => passageName(r.first, r.last))
+                  .join(", ")}
+              </Label>
+              {shownRanges < s.ranges.length && (
+                <Action secondary onPress={() => setShownRanges((n) => n + 12)}>
+                  Show more followed passages
+                </Action>
+              )}
+            </View>
           )}
           {uri && <Playback uri={uri} point={at} />}
           {s.recording && !uri && (

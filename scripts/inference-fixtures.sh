@@ -20,3 +20,8 @@ fetch() {
 fetch "$root/web/frontend/e2e/fixtures/multi_036_001_005.wav" "$dest/multi_036_001_005.wav" 016bf3b4df7fd1d85e1c143e8e36a7368f0204ec2dc0c7a12ab3e57f04070302
 fetch "$root/packages/tilawa-core/assets/ref-v3.json" "$dest/ref-v3.json" e99a307aec4fd5d5d5bf8f3ad0d9dcb7f6f92c92f3e98c56a0ece874482d1c37
 fetch "https://github.com/yazinsai/tilawa/releases/download/models-v2/$model-1.onnx" "$dest/cache/$model@1/model.onnx" 46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af
+if [[ ${2:-both} == both || ${2:-both} == full ]]; then
+  model=tilawa-v2-full-c16-l128-int8
+  mkdir -p "$dest/cache/$model@1"
+  fetch "https://github.com/yazinsai/tilawa/releases/download/models-v2/$model-1.onnx" "$dest/cache/$model@1/model.onnx" 755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a
+fi

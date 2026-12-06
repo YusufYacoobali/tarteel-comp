@@ -120,6 +120,11 @@ export class TilawaEngine implements RecitationEngine {
     } catch (e) {
       this.failed = true;
       throw e;
+    } finally {
+      this.unsubscribe?.();
+      this.unsubscribe = undefined;
+      this.session?.dispose();
+      this.session = undefined;
     }
   }
   async dispose() {

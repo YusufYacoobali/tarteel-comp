@@ -1,7 +1,7 @@
 import { AudioPipeline } from "./audio-pipeline";
 import { Diagnostics } from "./diagnostics";
 import { updateIssue } from "./engine-events";
-import { locate, sdkBoundary } from "./quran-repository";
+import { locate, sdkBoundary, surahs, verses } from "./quran-repository";
 import type {
   RecitationEngine,
   Issue,
@@ -18,12 +18,52 @@ export function asDeclared(p: Passage) {
   if (!from || !to || p.first > p.last) return undefined;
   return { from, to };
 }
+/** Display bounds for each Surah, preserving partial first and last ayahs. */
+export function splitSurahs(p: Passage): Passage[] {
+  const bounds = asDeclared(p);
+  if (!bounds) return [];
+  return surahs.slice(bounds.from.surah - 1, bounds.to.surah).map((s) => {
+    const [last, count] = verses[s.id + ":" + s.count];
+    return {
+      first: Math.max(p.first, verses[s.id + ":1"][0]),
+      last: Math.min(p.last, last + count - 1),
+    };
+  });
+}
+export function segmentEvent(
+  e: RecitationEvent,
+  index: number,
+  offset: number,
+): RecitationEvent {
+  if (!index) return e;
+  if (e.type === "checker")
+    return {
+      ...e,
+      issue: {
+        ...e.issue,
+        id: index + "/" + e.issue.id,
+        timeMs: e.issue.timeMs + offset,
+      },
+    };
+  if (e.type === "position")
+    return {
+      ...e,
+      evidence: { ...e.evidence, timeMs: e.evidence.timeMs + offset },
+    };
+  return e;
+}
 export class Practice {
   readonly id =
     "s-" +
     Date.now().toString(36) +
     "-" +
     Math.random().toString(36).slice(2, 10);
+  private parts: Passage[];
+  private part = 0;
+  private partOffset = 0;
+  get nextPart() {
+    return this.parts[this.part + 1];
+  }
   private since = Date.now();
   private pipeline?: AudioPipeline;
   readonly diagnostics: Diagnostics;
@@ -67,8 +107,11 @@ export class Practice {
     private save: (session: PracticeSession) => Promise<void>,
     private tier: import("./model-registry").Tier = "lite",
     private measure = false,
+    segmented = false,
   ) {
     this.diagnostics = new Diagnostics(tier);
+    this.parts =
+      segmented && mode === "memorization" ? splitSurahs(passage) : [passage];
   }
   get active() {
     return this.began;
@@ -81,7 +124,8 @@ export class Practice {
         : Date.now() - this.since,
     });
   }
-  private receive = (e: RecitationEvent) => {
+  private receive = (incoming: RecitationEvent) => {
+    const e = segmentEvent(incoming, this.part, this.partOffset);
     this.diagnostics.event(e, (time) => {
       const anchor = this.segments.findLast((x) => x.offset <= time);
       return anchor ? anchor.wall + time - anchor.offset : undefined;
@@ -131,7 +175,9 @@ export class Practice {
     check();
     if (this.mode !== "recording") {
       const passage =
-        this.mode === "memorization" ? asDeclared(this.passage) : undefined;
+        this.mode === "memorization"
+          ? asDeclared(this.parts[0] ?? this.passage)
+          : undefined;
       if (this.mode === "memorization" && !passage)
         throw Error("Choose an ordered range of spoken Quran words.");
       const { TilawaEngine, modelManager } = await import("./tilawa-engine");
@@ -228,6 +274,35 @@ export class Practice {
       this.transition = undefined;
     }
   }
+  async nextSurah() {
+    if (
+      !this.nextPart ||
+      !this.began ||
+      this.closing ||
+      this.transition ||
+      !this.engine
+    )
+      return;
+    const next = asDeclared(this.nextPart);
+    if (!next) throw Error("The next Surah has no recitable words.");
+    const engine = this.engine;
+    this.transition = (async () => {
+      await this.capture?.stop();
+      this.capture = undefined;
+      await engine.end();
+      this.partOffset = this.metrics?.processedMs ?? 0;
+      this.part++;
+      engine.start(next, this.receive);
+    })();
+    try {
+      await this.transition;
+    } catch (e) {
+      this.interrupted(String(e));
+      throw e;
+    } finally {
+      this.transition = undefined;
+    }
+  }
   private summary(recording?: string, reason?: string): PracticeSession {
     const first = this.ranges[0]?.first ?? this.passage.first;
     const passage =
@@ -280,13 +355,17 @@ export class Practice {
         failure = e;
       }
       let recording: string | undefined;
+      let retryRecording = false;
       try {
         recording = await this.writer?.finish();
       } catch (error) {
         failure ??= error;
         const { restoreRecording } = await import("./recordings");
-        recording = (await restoreRecording(this.id).catch(() => undefined))
-          ?.name;
+        try {
+          recording = (await restoreRecording(this.id))?.name;
+        } catch {
+          retryRecording = true;
+        }
       }
       try {
         await this.engine?.end();
@@ -303,7 +382,7 @@ export class Practice {
         // Keep a complete durable fallback until the Activity record has been committed.
         await this.journal?.write(result).catch(() => {});
         await this.save(result);
-        await this.journal?.clear();
+        if (!retryRecording) await this.journal?.clear();
       } else await this.journal?.clear();
     } finally {
       clearInterval(this.resourceTimer);

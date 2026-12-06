@@ -95,7 +95,7 @@ export class RecordingWriter {
   }
 }
 
-// This is called only for a journaled session from a previous process.
+// Recover only files whose names match the session journal.
 export async function restoreRecording(id: string) {
   const dest = recordingFile(id + ".wav"),
     part = new File(directory(), id + ".part");
@@ -107,17 +107,26 @@ export async function restoreRecording(id: string) {
   }
   const handle = f.open(f === part ? FileMode.ReadWrite : FileMode.ReadOnly);
   let ms = 0;
+  let invalid = false;
   try {
     const b = await handle.readBytes(44);
-    if (b.length !== 44) return undefined;
+    if (b.length !== 44) {
+      invalid = true;
+      return undefined;
+    }
     const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
     const rate = v.getUint32(24, true),
       frames = Math.floor((f.size - 44) / 2);
-    if (!rate || frames * 2 > 0xffffffff - 36) return undefined;
+    if (!rate || frames * 2 > 0xffffffff - 36) {
+      invalid = true;
+      return undefined;
+    }
     const header = wavHeader(rate, frames);
     // Compare the complete PCM format and tags, ignoring only the two size fields.
-    if (header.some((x, i) => !((i >= 4 && i < 8) || i >= 40) && b[i] !== x))
+    if (header.some((x, i) => !((i >= 4 && i < 8) || i >= 40) && b[i] !== x)) {
+      invalid = true;
       return undefined;
+    }
     if (f === part) {
       handle.offset = 0;
       await handle.writeBytes(header);
@@ -125,6 +134,7 @@ export async function restoreRecording(id: string) {
     ms = Math.round((frames / rate) * 1000);
   } finally {
     handle.close();
+    if (invalid && f === part && part.exists) part.delete();
   }
   if (f === part) await part.move(dest);
   return { name: dest.name, ms };

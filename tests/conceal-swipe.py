@@ -19,8 +19,8 @@ with sync_playwright() as p:
     cdp=page.context.new_cdp_session(page)
     def touch(kind,points):
         cdp.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":points})
-    touch("touchStart",[{"x":50,"y":420}])
-    for x in (70,110,160,210,270):
+    touch("touchStart",[{"x":110,"y":420}])
+    for x in (135,165,210,250,320):
         touch("touchMove",[{"x":x,"y":420}])
         page.wait_for_timeout(40)
     evidence=incoming.evaluate("""el=>{

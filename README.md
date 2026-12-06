@@ -2,7 +2,9 @@
 
 An offline Expo Mushaf reader for the 847-page Taj Company edition. It opens at the last saved word. The library accepts a page, Surah name or number, Juz, bookmark, or a reference such as `2:255`. Long-press a word to bookmark it or practise its ayah.
 
-Manual memorisation works immediately. On Android and iOS, **Listen** offers free recitation or local recording. **Practise with AI** accepts complete ayahs within one Surah. The first AI session installs 33,201,319 bytes of verified Lite weights and reference data. Audio capture, inference, session history and optional WAV recordings stay on the device.
+Manual memorisation works immediately. On Android, **Listen** follows free recitation or records locally. **Practise with AI** accepts a page, consecutive pages, a Surah, an ayah range, a Juz or two word addresses. Settings offers Lite (33.2 MB on first install) and Full (76.3 MB). Both share the same verified Quran reference and reopen offline. Audio, mistake history and optional WAV recordings stay on the device.
+
+The Android overhaul and physical-phone acceptance checklist are on the `v2-android-ai` branch. [Verification and known recognition limitations](docs/ANDROID-V2.md) · [Phone checklist](docs/ANDROID-ACCEPTANCE.md)
 
 ## Run locally
 
@@ -26,9 +28,7 @@ npx expo prebuild --platform android
 npm run android
 
 # Android standalone release build with embedded JavaScript and Quran assets
-cd android
-./gradlew :app:assembleRelease
-cd ..
+npx expo run:android --variant release
 
 # On macOS, generate and build the iOS app
 npx expo prebuild --platform ios
