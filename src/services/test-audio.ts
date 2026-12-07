@@ -19,6 +19,7 @@ export async function runWav(
   live?: (data: import("./diagnostics").DiagnosticsReport) => void,
   threads = 1,
   inspectVowels = false,
+  detailed = false,
 ) {
   const h = file.open(FileMode.ReadOnly);
   let engine: TilawaEngine | undefined;
@@ -40,8 +41,22 @@ export async function runWav(
       tier,
       threads,
     );
+    d.report.runtime = await engine.runtimeIdentity();
     d.report.loadedTier = modelManager.info?.tier;
     Object.assign(d.report, modelManager.info);
+    if (detailed) {
+      const { createDiagnostic } = await import("./android-diagnostic-files");
+      const { ENGINE_REVISION } = await import("@tilawa/core");
+      const id = "wav-" + Date.now().toString(36) + "-" + tier;
+      d.bundle = createDiagnostic(id, {
+        source: "wav",
+        selectedModel: tier,
+        engineRevision: ENGINE_REVISION,
+        originalFileSha256: sha256,
+      });
+      engine.bundle = d.bundle;
+      d.report.diagnosticId = id;
+    }
     engine.start(
       passage,
       (e) => {
@@ -59,7 +74,7 @@ export async function runWav(
       {
         audioBacklogMs: () => queue.stats().queueMs,
         onTiming: d.timing,
-        ...(inspectVowels && { onVowelEvidence: d.vowel }),
+        ...((inspectVowels || detailed) && { onVowelEvidence: d.vowel }),
       },
     );
     let failure: string | undefined;
@@ -69,6 +84,9 @@ export async function runWav(
         failure = m;
       },
     );
+    if (d.bundle)
+      queue.onDiagnostic = (kind, data) =>
+        d.bundle!.record("metrics", kind, data);
     start = Date.now();
     d.startClock();
     timer = setInterval(() => {
@@ -120,6 +138,11 @@ export async function runWav(
     if (signal.aborted) failure ??= "File test cancelled.";
     elapsedMs = Date.now() - start;
     d.resources(androidResources());
+    if (d.bundle)
+      d.report.diagnosticFailure = d.bundle.finish(
+        d.snapshot(queue.stats()),
+        failure,
+      );
     return {
       interrupted: failure,
       sha256,
@@ -146,6 +169,7 @@ export async function runWav(
       metrics: d.snapshot(queue.stats()),
     };
   } finally {
+    d.bundle?.finish(d.snapshot(), "File test interrupted before completion");
     clearInterval(timer);
     h.close();
     await engine?.dispose();

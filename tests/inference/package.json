@@ -1,4 +1,9 @@
 {
-  "private": true, "type": "module",
-  "dependencies": {"@tilawa/core":"file:../../vendor/tilawa-core-2.0.2-tilawah.5.tgz","onnxruntime-node":"1.24.3"}
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tilawa/core": "file:../../vendor/tilawa-core-2.0.2-tilawah.6.tgz",
+    "onnxruntime-node": "1.24.3",
+    "yauzl": "^3.2.0"
+  }
 }

@@ -8,6 +8,7 @@ const supported = new Set([
   "skipped_passage",
   "short_vowel",
 ]);
+export const supportedError = (kind: string) => supported.has(kind);
 export function translate(
   event: EngineEvent,
   _declared: boolean,

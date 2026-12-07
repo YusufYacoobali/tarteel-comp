@@ -27,6 +27,9 @@ export type DiagnosticsReport = {
   vowelAttemptCounts?: Record<string, number>;
   vowelEvidence?: import("@tilawa/core").VowelEvidence[];
   sdk?: string;
+  runtime?: Record<string, unknown>;
+  diagnosticId?: string;
+  diagnosticFailure?: string;
   model?: string;
   reference?: string;
   provider?: string;
@@ -53,6 +56,7 @@ export type DiagnosticsReport = {
   cpuPercentOfOneCore: number | null;
 };
 export class Diagnostics {
+  bundle?: import("./ai-diagnostic-bundle").DiagnosticBundle;
   private time = 0;
   private pendingRender?: {
     word: number;
@@ -61,6 +65,7 @@ export class Diagnostics {
   };
   private recent = new Map<string, number[]>();
   timing = (s: { stage: string; ms: number }) => {
+    this.bundle?.record("metrics", "timing", s);
     const records = (this.report.stageMs ??= {});
     const r = (records[s.stage] ??= { count: 0, total: 0, max: 0 });
     const values = this.recent.get(s.stage) ?? [];
@@ -71,6 +76,7 @@ export class Diagnostics {
     r.max = Math.max(r.max, s.ms);
   };
   vowel = (s: import("@tilawa/core").VowelEvidence) => {
+    this.bundle?.record("harakah", "assessment", { sample: s });
     const counts = (this.report.vowelAttemptCounts ??= {});
     const outcome = s.coverage ?? s.result;
     counts[outcome] = (counts[outcome] ?? 0) + 1;
@@ -120,6 +126,7 @@ export class Diagnostics {
     };
   }
   resources(sample: Resources | null, audio?: Metrics) {
+    this.bundle?.record("metrics", "resources", { sample, audio });
     const series = this.report.samples;
     const elapsedMs = Math.max(0, Date.now() - this.initialWall);
     const last = series?.at(-1);

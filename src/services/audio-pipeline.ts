@@ -42,6 +42,7 @@ class Lane {
 }
 // Both consumers own the same immutable PCM block. Their lifetimes and errors are independent.
 export class AudioPipeline {
+  onDiagnostic?: (kind: string, data: Record<string, unknown>) => void;
   private inference: Lane;
   private recording?: Lane;
   private failure?: Error;
@@ -55,6 +56,12 @@ export class AudioPipeline {
   private hardwareClock?: boolean;
   received(ageMs: number, dispatchMs?: number, hardwareClock?: boolean) {
     this.hardwareClock = hardwareClock;
+    this.onDiagnostic?.("native-delivery", {
+      offset: this.accepted,
+      ageMs,
+      dispatchMs,
+      hardwareClock,
+    });
     this.receiveAgeMs = ageMs;
     this.nativeDispatchMs = dispatchMs;
   }
@@ -88,6 +95,15 @@ export class AudioPipeline {
     offset: number,
     capturedAt = Date.now(),
   ) {
+    this.onDiagnostic?.("capture-packet", {
+      offset,
+      frames: pcm.length,
+      rate,
+      capturedAt,
+      receivedWall: Date.now(),
+      expectedOffset: this.accepted,
+      queueFrames: this.inference.frames,
+    });
     if (this.failure) return false;
     if (
       !Number.isInteger(rate) ||

@@ -57,6 +57,15 @@ export async function connectCapture(
     native.addListener("onPcm", (p) => {
       if (id !== undefined && p.streamId !== id) return;
       id = p.streamId;
+      pipeline.onDiagnostic?.("native-packet", {
+        streamId: p.streamId,
+        frameOffset: p.frameOffset,
+        sampleRate: p.sampleRate,
+        capturedMonoMs: p.capturedMonoMs,
+        receivedMonoMs: performance.now(),
+        clockOffset,
+        base,
+      });
       const capture =
         clockOffset !== undefined && p.capturedMonoMs !== undefined
           ? clockOffset + p.capturedMonoMs
@@ -104,6 +113,11 @@ export async function connectCapture(
     }),
     native.addListener("onStopped", (p) => {
       if (id !== undefined && id !== p.streamId) return;
+      pipeline.onDiagnostic?.("native-stopped", {
+        ...p,
+        base,
+        accepted: pipeline.accepted,
+      });
       notifyStopped(p);
       if (!stopping && !nativeFailure && !failure)
         interrupted("Microphone stopped: " + p.reason);

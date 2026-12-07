@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, Switch, View } from "react-native";
+import { ScrollView, Switch, View, Platform } from "react-native";
+import Constants from "expo-constants";
 import { Directory, File } from "expo-file-system";
 import { useApp } from "../state/app-state";
 import { Action, Label, shared } from "../components/ui";
@@ -32,6 +33,28 @@ export default function DiagnosticsScreen() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [results, setResults] = useState<Result[]>([]);
+  const [bundles, setBundles] = useState<string[]>([]);
+  const [sdk, setSdk] = useState("Reading installed SDK…");
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    void import("@tilawa/core")
+      .then((m) =>
+        setSdk(
+          m.SDK_VERSION +
+            (Constants.expoConfig?.extra?.expectedSdk &&
+            (m.SDK_VERSION !== Constants.expoConfig.extra.expectedSdk ||
+              m.ENGINE_REVISION !== Constants.expoConfig.extra.expectedEngine)
+              ? " · mismatch with app pin"
+              : "") +
+            " · " +
+            (m.ENGINE_REVISION ?? "unavailable").slice(0, 12),
+        ),
+      )
+      .catch((e) => setSdk(String(e)));
+    void import("../services/android-diagnostic-files")
+      .then((m) => setBundles(m.completedDiagnostics()))
+      .catch((e) => setMessage(String(e)));
+  }, [results.length, sessions.length]);
   const [loaded, setLoaded] = useState<string>("None");
   useEffect(() => {
     let live = true;
@@ -79,6 +102,7 @@ export default function DiagnosticsScreen() {
           setLiveReport,
           threads,
           inspectVowels,
+          state.aiCapture,
         );
         setResults((old) => [...old, result]);
         if (result.interrupted) {
@@ -151,6 +175,47 @@ export default function DiagnosticsScreen() {
           samples include process memory, CPU, battery and Android thermal
           status. Unavailable measurements appear as null.
         </Label>
+        {Platform.OS === "android" && (
+          <>
+            <Label>Installed SDK · {sdk}</Label>
+            <View style={shared.row}>
+              <Label style={{ flex: 1 }}>
+                Capture full AI diagnostics and inference audio locally
+              </Label>
+              <Switch
+                value={state.aiCapture}
+                onValueChange={(aiCapture) => update({ aiCapture })}
+              />
+            </View>
+            <Label muted>
+              Applies to subsequent Listen, AI practice and WAV sessions. Finish
+              the session to save a ZIP. It includes your voice.
+            </Label>
+            {bundles.map((id) => (
+              <View key={id}>
+                <Label>{id}</Label>
+                <Action
+                  secondary
+                  disabled={busy}
+                  onPress={async () => {
+                    setBusy(true);
+                    try {
+                      const { exportDiagnostic } =
+                        await import("../services/android-diagnostic-files");
+                      setMessage("Saved " + (await exportDiagnostic(id)));
+                    } catch (e) {
+                      setMessage(String(e));
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Export AI diagnostics
+                </Action>
+              </View>
+            ))}
+          </>
+        )}
         {last?.diagnostics && (
           <>
             <Label>Last microphone session · {last.name}</Label>

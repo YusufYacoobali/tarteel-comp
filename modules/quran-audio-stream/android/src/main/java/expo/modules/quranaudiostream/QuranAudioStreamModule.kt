@@ -70,6 +70,24 @@ class QuranAudioStreamModule : Module() {
     AsyncFunction("startAsync") { startCapture() }
     AsyncFunction("stopAsync") { stopCapture(true) }
     AsyncFunction("ackAsync") { id: Int -> synchronized(lock) { if (id == streamId) { pending = maxOf(0, pending - 1); dispatch() } } }
+    AsyncFunction("zipDiagnostics") { id: String, destination: String ->
+      require(Regex("[a-zA-Z0-9-]{1,100}").matches(id))
+      val context = appContext.reactContext ?: error("App is unavailable")
+      val dir = java.io.File(java.io.File(appContext.persistentFilesDirectory, "ai-diagnostics"), id)
+      require(java.io.File(dir, "session.json").isFile) { "Incomplete diagnostic capture. Check available storage and finish the session before exporting." }
+      val uri = android.net.Uri.parse(destination)
+      require(uri.scheme == "content")
+      val output = context.contentResolver.openOutputStream(uri, "wt") ?: error("Cannot open destination")
+      java.util.zip.ZipOutputStream(output.buffered()).use { zip ->
+        zip.setLevel(1)
+        for (file in dir.listFiles()?.sortedBy { it.name } ?: error("Cannot read session")) {
+          if (!file.isFile || file.name == "capture-status.txt") continue
+          zip.putNextEntry(java.util.zip.ZipEntry(file.name))
+          file.inputStream().buffered().use { it.copyTo(zip) }
+          zip.closeEntry()
+        }
+      }
+    }
     Function("resources") {
       val context = appContext.reactContext ?: error("App is unavailable")
       val battery = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))

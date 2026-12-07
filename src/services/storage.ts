@@ -14,6 +14,7 @@ export const initial = {
   visualWarnings: true,
   vibrate: false,
   diagnostics: false,
+  aiCapture: false,
   bookmarks: [] as number[],
   revised: {} as Record<string, number>,
 };
@@ -48,6 +49,7 @@ export function preferences(raw: unknown): Preferences {
     "visualWarnings",
     "vibrate",
     "diagnostics",
+    "aiCapture",
   ] as const)
     if (typeof raw[key] === "boolean") p[key] = raw[key];
   if (Array.isArray(raw.bookmarks))

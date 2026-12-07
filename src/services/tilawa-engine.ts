@@ -6,7 +6,7 @@ import type {
   DeclaredPassage,
   RecitationEvent,
 } from "./recitation-engine";
-import { translate } from "./engine-events";
+import { translate, supportedError } from "./engine-events";
 import { ModelManager } from "./model-manager";
 import { downloadSize, type Tier } from "./model-registry";
 import { requireOptionalNativeModule } from "expo-modules-core";
@@ -78,6 +78,7 @@ if (Platform.OS === "android")
     },
   );
 export class TilawaEngine implements RecitationEngine {
+  bundle?: import("./ai-diagnostic-bundle").DiagnosticBundle;
   private session?: TilawaSession;
   private unsubscribe?: () => void;
   private failed = false;
@@ -85,6 +86,19 @@ export class TilawaEngine implements RecitationEngine {
     private tilawa: Tilawa,
     private release: (failed?: boolean) => Promise<void>,
   ) {}
+  async runtimeIdentity() {
+    const { runtimeDevice } = await import("./android-diagnostic-files");
+    const { ENGINE_REVISION } = await import("@tilawa/core");
+    return {
+      ...runtimeDevice(),
+      sdk: this.tilawa.capabilities.sdkVersion,
+      engineRevision: ENGINE_REVISION,
+      capabilities: this.tilawa.capabilities,
+      model: this.tilawa.model,
+      provider: "cpu",
+      threads: modelManager.info?.threads,
+    };
+  }
   static async prepare(
     signal: AbortSignal,
     progress: (bytes: number, stage: string) => void,
@@ -104,17 +118,55 @@ export class TilawaEngine implements RecitationEngine {
     const policy = nextWord
       ? { ...options, confirm: { after: "next-word" as const } }
       : options;
+    const bundle = this.bundle;
+    if (bundle) {
+      bundle.metadata({
+        passage: passage ?? null,
+        hint: options.hint ?? null,
+        nextWord,
+        model: this.tilawa.model,
+        capabilities: this.tilawa.capabilities,
+        sdk: this.tilawa.capabilities.sdkVersion,
+        reference: this.tilawa.capabilities.referenceVersion,
+        provider: "cpu",
+        threads: modelManager.info?.threads,
+      });
+      Object.assign(policy, {
+        onAcousticWindow: bundle.window,
+        onListenerEvidence: bundle.evidence,
+        onDiagnostic: bundle.trace,
+      });
+    }
     this.session = passage
       ? this.tilawa.startMemorization(passage, policy)
       : this.tilawa.startFreeRecitation(policy);
     this.unsubscribe = this.session.subscribe((e) => {
+      bundle?.record("events", "app-received", { event: e });
       const translated = translate(e, !!passage);
+      if (bundle)
+        bundle.record("events", translated ? "translated" : "discarded", {
+          type: e.type,
+          ...(e.type === "checker" && {
+            id: e.id,
+            occurrence: e.occurrence ?? 1,
+            location: e.location,
+            state: e.state,
+          }),
+          ...(translated?.type === "checker" && { issue: translated.issue }),
+          ...(!translated && {
+            reason:
+              e.type === "checker" && !supportedError(e.errorClass)
+                ? "unsupported error class"
+                : "unmapped Quran word",
+          }),
+        });
       if (translated) notify(translated);
     });
   }
   async pushAudio(pcm: Float32Array, rate: number) {
     if (!this.session) throw Error("Session is not active");
     try {
+      this.bundle?.pcm(pcm, rate);
       await this.session.pushAudio(pcm, rate);
     } catch (e) {
       this.failed = true;

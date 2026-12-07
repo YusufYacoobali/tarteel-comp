@@ -337,6 +337,17 @@ export default function Reader() {
   }
   const receive = useCallback(
     (ev: RecitationEvent, chosen: Mode) => {
+      if (ev.type === "checker")
+        active.current?.diagnostics.bundle?.record(
+          "events",
+          "reader-received",
+          {
+            issue: ev.issue,
+            mounted: live.current,
+            visualWarnings: stateRef.current.visualWarnings,
+            page: stateRef.current.page,
+          },
+        );
       if (!live.current) return;
       if (ev.type === "capabilities") return;
       if (chosen === "memorization" || ev.type === "checker")
@@ -346,6 +357,15 @@ export default function Reader() {
           ev.issue.state === "confirmed" &&
           !warned.current.has(ev.issue.id)
         ) {
+          active.current?.diagnostics.bundle?.record(
+            "events",
+            "warning-feedback",
+            {
+              id: ev.issue.id,
+              vibrationRequested: stateRef.current.vibrate,
+              visualWarnings: stateRef.current.visualWarnings,
+            },
+          );
           warned.current.add(ev.issue.id);
           if (stateRef.current.vibrate) Vibration.vibrate(45);
         }
@@ -434,6 +454,7 @@ export default function Reader() {
       state.diagnostics,
       segmented,
       idOnPage,
+      state.aiCapture,
     );
     active.current = session;
     try {
@@ -510,6 +531,39 @@ export default function Reader() {
         }
     return result;
   }, [memory.issues]);
+  const previousDiagnosticPaint = useRef(new WeakMap<Issue, string>());
+  useLayoutEffect(() => {
+    const bundle = active.current?.diagnostics.bundle;
+    if (!bundle) return;
+    for (const issue of memory.issues.values()) {
+      const painted =
+        state.visualWarnings &&
+        issue.words.some(
+          (w) =>
+            locate(w)?.page === state.page &&
+            wordIssues.get(w)?.id === issue.id,
+        );
+      const reason = painted
+        ? "word highlight"
+        : issue.state !== "confirmed"
+          ? issue.state
+          : !state.visualWarnings
+            ? "warnings disabled"
+            : issue.words.every((w) => locate(w)?.page !== state.page)
+              ? "off page"
+              : "another issue at this word";
+      const signature = state.page + "/" + issue.state + "/" + reason;
+      if (previousDiagnosticPaint.current.get(issue) === signature) continue;
+      previousDiagnosticPaint.current.set(issue, signature);
+      bundle.record("events", "reader-commit", {
+        id: issue.id,
+        state: issue.state,
+        page: state.page,
+        painted,
+        reason,
+      });
+    }
+  }, [memory.issues, state.page, state.visualWarnings, wordIssues]);
   function hint(whole: boolean) {
     if (!range) return;
     let next = locate(range.first);

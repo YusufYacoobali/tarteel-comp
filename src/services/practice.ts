@@ -74,6 +74,10 @@ export class Practice {
   }
   markInterrupted(reason: string) {
     this.reason ??= reason;
+    this.diagnostics.bundle?.record("metrics", "interruption", {
+      reason,
+      audio: this.metrics,
+    });
   }
 
   constructor(
@@ -86,8 +90,9 @@ export class Practice {
     private measure = false,
     segmented = false,
     private displayHint?: number,
+    private detailed = false,
   ) {
-    this.diagnostics = new Diagnostics(tier, measure);
+    this.diagnostics = new Diagnostics(tier, measure || detailed);
     this.parts =
       segmented && mode === "memorization" ? splitSurahs(passage) : [passage];
   }
@@ -171,7 +176,8 @@ export class Practice {
       if (this.mode === "memorization" && !passage)
         throw Error("Choose an ordered range of spoken Quran words.");
       const { TilawaEngine, modelManager } = await import("./tilawa-engine");
-      this.engine = await TilawaEngine.prepare(signal, progress, this.tier);
+      const prepared = await TilawaEngine.prepare(signal, progress, this.tier);
+      this.engine = prepared;
       Object.assign(this.diagnostics.report, {
         loadedTier: modelManager.info?.tier,
         threads: modelManager.info?.threads,
@@ -179,10 +185,28 @@ export class Practice {
         warmMs: modelManager.info?.warmMs,
       });
       check();
+      if (this.measure || this.detailed)
+        this.diagnostics.report.runtime = await prepared.runtimeIdentity();
+      if (this.detailed) {
+        const { createDiagnostic } = await import("./android-diagnostic-files");
+        const { ENGINE_REVISION } = await import("@tilawa/core");
+        const bundle = createDiagnostic(this.id, {
+          source: "microphone",
+          mode: this.mode,
+          selectedModel: this.tier,
+          engineRevision: ENGINE_REVISION,
+        });
+        this.diagnostics.bundle = bundle;
+        this.diagnostics.report.diagnosticId = this.id;
+        prepared.bundle = bundle;
+      }
       this.engine.start(passage, this.receive, false, {
         audioBacklogMs: () => this.pipeline?.stats().queueMs ?? 0,
         hint: sdkBoundary(this.displayHint ?? this.passage.first) ?? undefined,
-        ...(this.measure && { onTiming: this.diagnostics.timing }),
+        ...((this.measure || this.detailed) && {
+          onTiming: this.diagnostics.timing,
+        }),
+        ...(this.detailed && { onVowelEvidence: this.diagnostics.vowel }),
       });
     }
     const { SessionJournal } = await import("./session-journal");
@@ -198,7 +222,7 @@ export class Practice {
     }
     this.since = Date.now();
     check();
-    if (this.measure) {
+    if (this.measure || this.detailed) {
       this.nativeResources = (
         await import("./android-resources")
       ).androidResources;
@@ -216,6 +240,9 @@ export class Practice {
       this.interrupted,
       this.writer ? (pcm, rate) => this.writer!.append(pcm, rate) : undefined,
     );
+    if (this.diagnostics.bundle)
+      this.pipeline.onDiagnostic = (kind, data) =>
+        this.diagnostics.bundle!.record("metrics", kind, data);
     this.diagnostics.startClock();
     await this.openMic();
     this.began = true;
@@ -374,9 +401,22 @@ export class Practice {
         // Keep a complete durable fallback until the Activity record has been committed.
         await this.journal?.write(result).catch(() => {});
         await this.save(result);
+        if (this.diagnostics.bundle) {
+          for (const issue of result.issues)
+            this.diagnostics.bundle.record("events", "history-saved", {
+              issue,
+            });
+        }
         if (!retryRecording) await this.journal?.clear();
       } else await this.journal?.clear();
     } finally {
+      if (this.diagnostics.bundle) {
+        const error = this.diagnostics.bundle.finish(
+          this.diagnostics.snapshot(this.metrics),
+          this.reason ?? (failure ? String(failure) : undefined),
+        );
+        if (error) this.diagnostics.report.diagnosticFailure = error;
+      }
       clearInterval(this.resourceTimer);
       await this.engine?.dispose();
     }
