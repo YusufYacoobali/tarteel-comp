@@ -356,6 +356,7 @@ async function investigate() {
     );
     const budget = only(records("replay"), (r) => r.kind === "budget");
     const compare = comparator(rawEvents());
+    const tracking = comparator(logical("tracking", () => true));
     const lexical = comparator(logical("lexical", () => true));
     const decisions = comparator(
       logical("harakah", (r) => r.kind !== "assessment"),
@@ -373,6 +374,7 @@ async function investigate() {
       ...base,
       audioBacklogMs: () => budget.next().value?.backlogMs ?? 0,
       onDiagnostic(channel, kind, data) {
+        if (channel === "tracking") tracking.add({ kind, ...data });
         if (channel === "lexical") lexical.add({ kind, ...data });
         if (channel === "harakah") decisions.add({ kind, ...data });
       },
@@ -483,6 +485,7 @@ async function investigate() {
       },
     });
     const archiveCompare = comparator(rawEvents());
+    const archiveTracking = comparator(logical("tracking", () => true));
     const archiveLex = comparator(logical("lexical", () => true)),
       archiveVowels = comparator(
         logical("harakah", (r) => r.kind !== "assessment"),
@@ -492,6 +495,7 @@ async function investigate() {
       ...base,
       audioBacklogMs: () => originalBudget.next().value?.backlogMs ?? 0,
       onDiagnostic(channel, kind, data) {
+        if (channel === "tracking") archiveTracking.add({ kind, ...data });
         if (channel === "lexical") archiveLex.add({ kind, ...data });
         if (channel === "harakah") archiveVowels.add({ kind, ...data });
       },
@@ -581,10 +585,12 @@ async function investigate() {
       sampleRate: s.rate,
       acoustics: counters,
       pcmEvents: pcmDifferences,
+      trackingTrace: tracking.end(),
       lexicalTrace: lexical.end(),
       pronunciationTrace: decisions.end(),
       storedEvidenceEvents: fromTransport.end(),
       recordedWindowEvents: archivedDifferences,
+      recordedWindowTracking: archiveTracking.end(),
       recordedWindowLexical: archiveLex.end(),
       recordedWindowPronunciation: archiveVowels.end(),
       evidenceReplayScope:
@@ -650,8 +656,14 @@ function classify(a, rate, runtime, source, ref, binary, tokens) {
       const id = r.event.id + "/" + (r.event.occurrence ?? 1);
       for (const e of records("events"))
         if (
-          (e.id === id || e.id === r.event.id || e.issue?.id === id) &&
+          (e.id === id ||
+            (e.id === r.event.id &&
+              (e.occurrence ?? 1) === (r.event.occurrence ?? 1)) ||
+            e.issue?.id === id ||
+            (e.event?.id === r.event.id &&
+              (e.event.occurrence ?? 1) === (r.event.occurrence ?? 1))) &&
           [
+            "app-received",
             "reader-received",
             "warning-feedback",
             "reader-commit",
@@ -676,14 +688,19 @@ function classify(a, rate, runtime, source, ref, binary, tokens) {
   if (omission) {
     const lexical = [...only(records("lexical"), isWord)];
     const gap = lexical.some((r) => r.kind === "gap"),
-      candidate = lexical.some((r) =>
-        [
-          "certainty",
-          "decision",
-          "confirmation-gates",
-          "omission-rejected",
-          "candidate-rejected",
-        ].includes(r.kind),
+      candidate = lexical.some(
+        (r) =>
+          r.kind === "omission-rejected" ||
+          (["omitted_word", "skipped_passage"].includes(
+            r.cls ?? r.issue?.cls,
+          ) &&
+            [
+              "certainty",
+              "decision",
+              "confirmation-gates",
+              "omission-rejected",
+              "candidate-rejected",
+            ].includes(r.kind)),
       );
     const observed = [
       ...only(records("tracking"), (r) => near(r) && r.kind === "sdk-emitted"),
@@ -817,9 +834,11 @@ try {
     `Acoustics: ${result.acoustics.windows} windows, ${result.acoustics.topTokenDifferences} top-token differences, maximum absolute tensor delta ${result.acoustics.maxAbsDelta}.`,
     ...[
       "pcmEvents",
+      "trackingTrace",
       "lexicalTrace",
       "pronunciationTrace",
       "recordedWindowEvents",
+      "recordedWindowTracking",
       "recordedWindowLexical",
       "recordedWindowPronunciation",
       "storedEvidenceEvents",

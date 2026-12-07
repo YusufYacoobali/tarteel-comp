@@ -223,9 +223,11 @@ try {
   const result = JSON.parse(readFileSync(zip + ".analysis.json"));
   for (const key of [
     "pcmEvents",
+    "trackingTrace",
     "lexicalTrace",
     "pronunciationTrace",
     "recordedWindowEvents",
+    "recordedWindowTracking",
     "recordedWindowLexical",
     "recordedWindowPronunciation",
   ]) {

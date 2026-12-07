@@ -1,0 +1,531 @@
+{
+  "sdk": "2.0.2-tilawah.6",
+  "sdkRevision": "cc0c4fd46b355daf82c5797bd21245c49e427341",
+  "engineRevision": "034e06f0b1e9766f8e6887975d9cf9b8e7162ff7",
+  "appSourceRevision": "8e50e0c74f4d3707553f97f5b490954824d0e70b",
+  "baselineSdk": "2.0.2-tilawah.5",
+  "source": "Resource-bounded Linux desktop CPU tests, one ONNX thread, real recorded word segments from the existing V4/V5 fixture set. Missing-word clip omits 2:4:7. Vowel clip substitutes the word recording at 2:8:5. The induced-backlog run supplies 450 ms to the same replay policy in V5 and V6.",
+  "node": "v24.22.3",
+  "physicalAndroid": false,
+  "windowsHost": false,
+  "checks": {
+    "sdkTestsPassed": 312,
+    "appTestsPassed": 29,
+    "typescript": true,
+    "expoLint": true,
+    "sdkPackSmoke": "installed tarball, node inference and public types",
+    "archiveFromRemoteCommitMatches": "vendor/SHA256SUMS",
+    "v5GoldenRecognitionData": "identical; only authority revision changed",
+    "fullSessionBufferTest": "20,000 timing rows, all preserved; 64 KiB per open file",
+    "storageFailure": "writer marks export incomplete; inference hooks isolate write failures",
+    "invalidBundlesRejected": [
+      "stale SDK version",
+      "corrupted final-head shape",
+      "incomplete capture"
+    ],
+    "cleanNpmCiAndExpoAndroidPrebuild": "Linux, Windows CMake plugin present",
+    "deterministicVeto": {
+      "word": "2:4:7",
+      "reason": "speech inside gap",
+      "attempts": 14,
+      "command": "node --import tsx tests/inference/diagnostic-omission.mjs PATH_TO_AI_REPOSITORY"
+    }
+  },
+  "roundTrips": [
+    {
+      "tier": "full",
+      "fixture": "omission",
+      "durationSeconds": 33.6344375,
+      "packetCount": 345,
+      "inferenceAndWavPayloadSha256": "9664c8fad5d40cd6d2d80c2b0f91283ad73d89993d9e51b95cb7e7dbff0e405f",
+      "zipBytes": 2221648,
+      "rawFileBytes": 6459033,
+      "modelSha256": "755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a",
+      "recognitionEventsIdenticalV5AndV6AndCaptureOnOff": true,
+      "acoustics": {
+        "windows": 105,
+        "tensors": 630,
+        "floatValues": 134400,
+        "maxAbsDelta": 0,
+        "topTokenDifferences": 0,
+        "phonemeWindowsDifferent": 0,
+        "mismatchedWindows": 0
+      },
+      "comparisons": {
+        "pcmEvents": {
+          "seen": 30,
+          "different": 0,
+          "missing": 0
+        },
+        "trackingTrace": {
+          "seen": 69,
+          "different": 0,
+          "missing": 0
+        },
+        "lexicalTrace": {
+          "seen": 350,
+          "different": 0,
+          "missing": 0
+        },
+        "pronunciationTrace": {
+          "seen": 1707,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowEvents": {
+          "seen": 30,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowTracking": {
+          "seen": 69,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowLexical": {
+          "seen": 350,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowPronunciation": {
+          "seen": 1707,
+          "different": 0,
+          "missing": 0
+        },
+        "storedEvidenceEvents": {
+          "seen": 30,
+          "different": 0,
+          "missing": 0
+        }
+      },
+      "unconfirmedAlternativeVowelAttempts": 40,
+      "lexicalCounts": {
+        "alignment": 118,
+        "gap": 91,
+        "likelihood": 25,
+        "confirmation-gates": 23,
+        "candidate-rejected": 90,
+        "certainty": 2,
+        "decision": 1
+      },
+      "replayCancelled": [],
+      "replayRecovered": 0,
+      "diagnosis": "checker confirmed (file input)"
+    },
+    {
+      "tier": "full",
+      "fixture": "substitution",
+      "durationSeconds": 13.000125,
+      "packetCount": 134,
+      "inferenceAndWavPayloadSha256": "4c22b38cbd11644f0a3e234bb7e360965746fb2bb52131d2fd9e57ae11ccad34",
+      "zipBytes": 851802,
+      "rawFileBytes": 2254861,
+      "modelSha256": "755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a",
+      "recognitionEventsIdenticalV5AndV6AndCaptureOnOff": true,
+      "acoustics": {
+        "windows": 41,
+        "tensors": 246,
+        "floatValues": 52480,
+        "maxAbsDelta": 0,
+        "topTokenDifferences": 0,
+        "phonemeWindowsDifferent": 0,
+        "mismatchedWindows": 0
+      },
+      "comparisons": {
+        "pcmEvents": {
+          "seen": 17,
+          "different": 0,
+          "missing": 0
+        },
+        "trackingTrace": {
+          "seen": 31,
+          "different": 0,
+          "missing": 0
+        },
+        "lexicalTrace": {
+          "seen": 37,
+          "different": 0,
+          "missing": 0
+        },
+        "pronunciationTrace": {
+          "seen": 348,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowEvents": {
+          "seen": 17,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowTracking": {
+          "seen": 31,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowLexical": {
+          "seen": 37,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowPronunciation": {
+          "seen": 348,
+          "different": 0,
+          "missing": 0
+        },
+        "storedEvidenceEvents": {
+          "seen": 17,
+          "different": 0,
+          "missing": 0
+        }
+      },
+      "unconfirmedAlternativeVowelAttempts": 12,
+      "lexicalCounts": {
+        "alignment": 37
+      },
+      "replayCancelled": [],
+      "replayRecovered": 0,
+      "diagnosis": "checker confirmed (file input)"
+    },
+    {
+      "tier": "lite",
+      "fixture": "busy",
+      "durationSeconds": 13.000125,
+      "packetCount": 134,
+      "inferenceAndWavPayloadSha256": "4c22b38cbd11644f0a3e234bb7e360965746fb2bb52131d2fd9e57ae11ccad34",
+      "zipBytes": 839820,
+      "rawFileBytes": 2234702,
+      "modelSha256": "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
+      "recognitionEventsIdenticalV5AndV6AndCaptureOnOff": true,
+      "acoustics": {
+        "windows": 41,
+        "tensors": 246,
+        "floatValues": 52480,
+        "maxAbsDelta": 0,
+        "topTokenDifferences": 0,
+        "phonemeWindowsDifferent": 0,
+        "mismatchedWindows": 0
+      },
+      "comparisons": {
+        "pcmEvents": {
+          "seen": 16,
+          "different": 0,
+          "missing": 0
+        },
+        "trackingTrace": {
+          "seen": 31,
+          "different": 0,
+          "missing": 0
+        },
+        "lexicalTrace": {
+          "seen": 37,
+          "different": 0,
+          "missing": 0
+        },
+        "pronunciationTrace": {
+          "seen": 349,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowEvents": {
+          "seen": 16,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowTracking": {
+          "seen": 31,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowLexical": {
+          "seen": 37,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowPronunciation": {
+          "seen": 349,
+          "different": 0,
+          "missing": 0
+        },
+        "storedEvidenceEvents": {
+          "seen": 16,
+          "different": 0,
+          "missing": 0
+        }
+      },
+      "unconfirmedAlternativeVowelAttempts": 15,
+      "lexicalCounts": {
+        "alignment": 37
+      },
+      "replayCancelled": [
+        "live backlog"
+      ],
+      "replayRecovered": 0,
+      "diagnosis": "decision"
+    },
+    {
+      "tier": "lite",
+      "fixture": "omission",
+      "durationSeconds": 33.6344375,
+      "packetCount": 345,
+      "inferenceAndWavPayloadSha256": "9664c8fad5d40cd6d2d80c2b0f91283ad73d89993d9e51b95cb7e7dbff0e405f",
+      "zipBytes": 2171488,
+      "rawFileBytes": 6287647,
+      "modelSha256": "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
+      "recognitionEventsIdenticalV5AndV6AndCaptureOnOff": true,
+      "acoustics": {
+        "windows": 105,
+        "tensors": 630,
+        "floatValues": 134400,
+        "maxAbsDelta": 0,
+        "topTokenDifferences": 0,
+        "phonemeWindowsDifferent": 0,
+        "mismatchedWindows": 0
+      },
+      "comparisons": {
+        "pcmEvents": {
+          "seen": 30,
+          "different": 0,
+          "missing": 0
+        },
+        "trackingTrace": {
+          "seen": 69,
+          "different": 0,
+          "missing": 0
+        },
+        "lexicalTrace": {
+          "seen": 319,
+          "different": 0,
+          "missing": 0
+        },
+        "pronunciationTrace": {
+          "seen": 1539,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowEvents": {
+          "seen": 30,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowTracking": {
+          "seen": 69,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowLexical": {
+          "seen": 319,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowPronunciation": {
+          "seen": 1539,
+          "different": 0,
+          "missing": 0
+        },
+        "storedEvidenceEvents": {
+          "seen": 30,
+          "different": 0,
+          "missing": 0
+        }
+      },
+      "unconfirmedAlternativeVowelAttempts": 34,
+      "lexicalCounts": {
+        "alignment": 107,
+        "gap": 81,
+        "likelihood": 25,
+        "confirmation-gates": 23,
+        "candidate-rejected": 80,
+        "certainty": 2,
+        "decision": 1
+      },
+      "replayCancelled": [],
+      "replayRecovered": 0,
+      "diagnosis": "checker confirmed (file input)"
+    },
+    {
+      "tier": "lite",
+      "fixture": "substitution",
+      "durationSeconds": 13.000125,
+      "packetCount": 134,
+      "inferenceAndWavPayloadSha256": "4c22b38cbd11644f0a3e234bb7e360965746fb2bb52131d2fd9e57ae11ccad34",
+      "zipBytes": 863918,
+      "rawFileBytes": 2271352,
+      "modelSha256": "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
+      "recognitionEventsIdenticalV5AndV6AndCaptureOnOff": true,
+      "acoustics": {
+        "windows": 41,
+        "tensors": 246,
+        "floatValues": 52480,
+        "maxAbsDelta": 0,
+        "topTokenDifferences": 0,
+        "phonemeWindowsDifferent": 0,
+        "mismatchedWindows": 0
+      },
+      "comparisons": {
+        "pcmEvents": {
+          "seen": 16,
+          "different": 0,
+          "missing": 0
+        },
+        "trackingTrace": {
+          "seen": 31,
+          "different": 0,
+          "missing": 0
+        },
+        "lexicalTrace": {
+          "seen": 37,
+          "different": 0,
+          "missing": 0
+        },
+        "pronunciationTrace": {
+          "seen": 349,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowEvents": {
+          "seen": 16,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowTracking": {
+          "seen": 31,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowLexical": {
+          "seen": 37,
+          "different": 0,
+          "missing": 0
+        },
+        "recordedWindowPronunciation": {
+          "seen": 349,
+          "different": 0,
+          "missing": 0
+        },
+        "storedEvidenceEvents": {
+          "seen": 16,
+          "different": 4,
+          "missing": 0
+        }
+      },
+      "unconfirmedAlternativeVowelAttempts": 15,
+      "lexicalCounts": {
+        "alignment": 37
+      },
+      "replayCancelled": [],
+      "replayRecovered": 1,
+      "diagnosis": "checker confirmed (file input)"
+    }
+  ],
+  "profiles": [
+    {
+      "tier": "full",
+      "audioSeconds": 13.000125,
+      "samples": [
+        {
+          "capture": false,
+          "totalMs": 1179.7213029999998,
+          "packetP95Ms": 33.29691300000013,
+          "rssDeltaBytes": -11956224
+        },
+        {
+          "capture": true,
+          "totalMs": 1127.4242759999997,
+          "packetP95Ms": 27.72572499999933,
+          "rssDeltaBytes": -14860288
+        },
+        {
+          "capture": true,
+          "totalMs": 1013.6692229999999,
+          "packetP95Ms": 25.951626999999462,
+          "rssDeltaBytes": 6963200
+        },
+        {
+          "capture": false,
+          "totalMs": 1061.4572550000003,
+          "packetP95Ms": 27.09925000000021,
+          "rssDeltaBytes": -12349440
+        },
+        {
+          "capture": false,
+          "totalMs": 1043.209816999999,
+          "packetP95Ms": 25.083678999999393,
+          "rssDeltaBytes": -12525568
+        },
+        {
+          "capture": true,
+          "totalMs": 1057.0386070000004,
+          "packetP95Ms": 26.123811999999816,
+          "rssDeltaBytes": -10035200
+        }
+      ],
+      "medians": [
+        {
+          "capture": false,
+          "elapsedMedianMs": 1061.4572550000003,
+          "medianOfPacketP95Ms": 27.09925000000021
+        },
+        {
+          "capture": true,
+          "elapsedMedianMs": 1057.0386070000004,
+          "medianOfPacketP95Ms": 26.123811999999816
+        }
+      ]
+    },
+    {
+      "tier": "lite",
+      "audioSeconds": 13.000125,
+      "samples": [
+        {
+          "capture": false,
+          "totalMs": 913.4078929999996,
+          "packetP95Ms": 23.22955600000023,
+          "rssDeltaBytes": -2043904
+        },
+        {
+          "capture": true,
+          "totalMs": 839.1102329999994,
+          "packetP95Ms": 21.03241100000014,
+          "rssDeltaBytes": 425984
+        },
+        {
+          "capture": true,
+          "totalMs": 763.4420790000004,
+          "packetP95Ms": 18.240012000000206,
+          "rssDeltaBytes": 4317184
+        },
+        {
+          "capture": false,
+          "totalMs": 816.1787589999994,
+          "packetP95Ms": 20.94418399999995,
+          "rssDeltaBytes": -24313856
+        },
+        {
+          "capture": false,
+          "totalMs": 737.9093490000005,
+          "packetP95Ms": 17.21846000000005,
+          "rssDeltaBytes": 282624
+        },
+        {
+          "capture": true,
+          "totalMs": 801.8238970000002,
+          "packetP95Ms": 18.91533100000015,
+          "rssDeltaBytes": -13701120
+        }
+      ],
+      "medians": [
+        {
+          "capture": false,
+          "elapsedMedianMs": 816.1787589999994,
+          "medianOfPacketP95Ms": 20.94418399999995
+        },
+        {
+          "capture": true,
+          "elapsedMedianMs": 801.8238970000002,
+          "medianOfPacketP95Ms": 18.91533100000015
+        }
+      ]
+    }
+  ],
+  "profileMethod": "13-second substitution fixture with a warm-up and six alternating off/on capture runs per tier (off,on,on,off,off,on). Includes writing and finalizing the on-device bundle format on local desktop storage. ZIP compression happens on demand after the session. RSS changes include runtime allocation and GC; no phone memory or heat result."
+}
